@@ -20,11 +20,11 @@ Copy-paste-ready answers for Google Play Console Workstream 3 forms, aligned wit
 
 | Category | Data Type | Collected | Shared | Ephemeral | Required or Optional | Purpose |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Location** | **Precise location** | Yes (on-device only) | No | Yes | Optional (required only for destination alarms & map centering) | App functionality (destination distance calculation & alarm triggering) |
-| **Location** | **Approximate location** | Yes (2-decimal `≈1 km` coarse map center sent on place search; coarse network fixes for degraded telemetry) | No | Yes | Optional (only when user searches places) | App functionality (biasing geocoder search results near viewed map area) |
+| **Location** | **Precise location** | No (on-device only; never leaves device) | No | — | — | — |
+| **Location** | **Approximate location** | Yes (2-decimal `≈1 km` coarse map center sent on place search; coarse map tile viewport) | No | Yes | Optional (only when viewing online maps or searching places) | App functionality (biasing geocoder search results & loading map tiles for viewed area) |
 | **App activity** | **In-app search history** *(typed search query sent transiently)* | No (queries are not stored or logged; only user-selected destinations are saved locally as Recent Destinations) | No | — | — | — |
 
-> **Note:** Wake Me at has **no** analytics, **no** crash reporting SDKs, **no** advertising SDKs, and **no** user accounts.
+> **Why Precise location is `No`:** Google Play Data Safety defines **Collected** strictly as data transmitted off the user's device. Fjalar evaluates GPS coordinates and trigger-radius geofence math 100% locally on-device (`allowBackup="false"`, zero analytics/crash SDKs, zero accounts), so precise location never leaves the device. Only **Approximate location** (`2-decimal ≈1 km` coarse map center for Photon search bias and viewed map tile viewport) is transmitted over HTTPS and is processed ephemerally.
 
 ---
 
