@@ -43,6 +43,7 @@ import com.muhammadridha.fjalar.domain.model.LocationAlarm
 import com.muhammadridha.fjalar.ui.WindowInsetsLayoutHelper
 import com.muhammadridha.fjalar.ui.components.AlarmCard
 import com.muhammadridha.fjalar.ui.components.DeleteAlarmConfirmationDialog
+import com.muhammadridha.fjalar.ui.components.PrivacyPolicyLink
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import com.muhammadridha.fjalar.ui.theme.GlassLevel
@@ -146,50 +147,59 @@ fun AlarmsScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .glassSurface(level = GlassLevel.SHEET, shape = RoundedCornerShape(24.dp))
-                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        text = "⏰",
-                        style = MaterialTheme.typography.displaySmall,
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = FjalarStrings.get(FjalarStringKey.ALARMS_EMPTY_TITLE, locale),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = colors.textPrimary,
-                        textAlign = TextAlign.Center,
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = FjalarStrings.get(FjalarStringKey.ALARMS_EMPTY_BODY, locale),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                        textAlign = TextAlign.Center,
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Button(
-                        onClick = { onNavigateToConfigure(null) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary,
-                        ),
-                        shape = RoundedCornerShape(12.dp),
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassSurface(level = GlassLevel.SHEET, shape = RoundedCornerShape(24.dp))
+                            .padding(horizontal = 24.dp, vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = "+ " + FjalarStrings.get(FjalarStringKey.NAV_ADD_ALARM, locale),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            text = "⏰",
+                            style = MaterialTheme.typography.displaySmall,
                         )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = FjalarStrings.get(FjalarStringKey.ALARMS_EMPTY_TITLE, locale),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = FjalarStrings.get(FjalarStringKey.ALARMS_EMPTY_BODY, locale),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary,
+                            textAlign = TextAlign.Center,
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Button(
+                            onClick = { onNavigateToConfigure(null) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primary,
+                                contentColor = colors.onPrimary,
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text(
+                                text = "+ " + FjalarStrings.get(FjalarStringKey.NAV_ADD_ALARM, locale),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            )
+                        }
                     }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    PrivacyPolicyLink(locale = locale)
                 }
             }
         } else {
@@ -215,6 +225,15 @@ fun AlarmsScreen(
                         onDelete = { alarmToDelete = it },
                         locale = locale,
                     )
+                }
+
+                item(key = "privacy_policy_footer") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PrivacyPolicyLink(locale = locale)
+                    }
                 }
             }
         }

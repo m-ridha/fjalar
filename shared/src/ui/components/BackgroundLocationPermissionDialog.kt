@@ -1,16 +1,47 @@
 package com.muhammadridha.fjalar.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.muhammadridha.fjalar.domain.model.AppLocale
+import com.muhammadridha.fjalar.localization.PRIVACY_POLICY_URL
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import com.muhammadridha.fjalar.ui.theme.LiquidGlassTheme
+
+@Composable
+internal fun PrivacyPolicyLink(
+    locale: AppLocale,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+) {
+    val uriHandler = LocalUriHandler.current
+    val colors = LiquidGlassTheme.colors
+    TextButton(
+        onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
+        modifier = modifier.heightIn(min = 48.dp),
+        contentPadding = contentPadding,
+    ) {
+        Text(
+            text = FjalarStrings.get(FjalarStringKey.PRIVACY_POLICY_LINK, locale),
+            style = MaterialTheme.typography.labelMedium.copy(
+                textDecoration = TextDecoration.Underline,
+            ),
+            color = colors.primary,
+        )
+    }
+}
 
 @Composable
 fun BackgroundLocationPermissionDialog(
@@ -36,7 +67,15 @@ fun BackgroundLocationPermissionDialog(
         textContentColor = colors.textSecondary,
         shape = RoundedCornerShape(24.dp),
         title = { Text(FjalarStrings.get(FjalarStringKey.PERM_LOCATION_TITLE, locale)) },
-        text = { Text(if (instructions == null) explanation else "$explanation\n\n$instructions") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(if (instructions == null) explanation else "$explanation\n\n$instructions")
+                PrivacyPolicyLink(
+                    locale = locale,
+                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 12.dp),
+                )
+            }
+        },
         confirmButton = {
             TextButton(
                 onClick = onGrant,

@@ -110,6 +110,7 @@ enum class FjalarStringKey {
     PERM_LOCATION_DISMISS,
     PERM_BACKGROUND_SETTINGS_BODY,
     PERM_BACKGROUND_SETTINGS_ACTION,
+    PRIVACY_POLICY_LINK,
 
     // Search Station Modal
     SEARCH_PLACEHOLDER,
@@ -182,6 +183,8 @@ enum class FjalarStringKey {
     ACCESSIBLE_PICKER_CANDIDATE,
     ACCESSIBLE_STATUS_INACTIVE,
 }
+
+const val PRIVACY_POLICY_URL = "https://github.com/m-ridha/fjalar/blob/main/docs/privacy-policy.md"
 
 object FjalarStrings {
 
@@ -289,11 +292,12 @@ object FjalarStrings {
         FjalarStringKey.NOTIF_ACTION_STOP_MONITORING to "Stop Monitoring",
 
         FjalarStringKey.PERM_LOCATION_TITLE to "Allow Background Location for Wake-Up Alarms",
-        FjalarStringKey.PERM_LOCATION_BODY to "Wake Me at checks your distance in the background only while an alarm is armed. Distances are calculated on your phone. Online map requests may reveal the viewed area to the map provider.",
+        FjalarStringKey.PERM_LOCATION_BODY to "Wake Me at collects location data to enable destination wake-up alarms even when the app is closed or not in use, only while an alarm is armed. Distances are calculated on your phone. Online map requests may reveal the viewed area to the map provider.",
         FjalarStringKey.PERM_LOCATION_GRANT to "Grant Permission",
         FjalarStringKey.PERM_LOCATION_DISMISS to "Dismiss",
         FjalarStringKey.PERM_BACKGROUND_SETTINGS_BODY to "Choose %s in the system location permission settings. You can skip this step and keep using the map, but scheduled alarms need background location.",
         FjalarStringKey.PERM_BACKGROUND_SETTINGS_ACTION to "Continue",
+        FjalarStringKey.PRIVACY_POLICY_LINK to "Privacy Policy",
 
         FjalarStringKey.SEARCH_PLACEHOLDER to "Search stations or places…",
         FjalarStringKey.SEARCH_CATEGORY_ALL to "All",
@@ -453,11 +457,12 @@ object FjalarStrings {
         FjalarStringKey.NOTIF_ACTION_STOP_MONITORING to "Hentikan",
 
         FjalarStringKey.PERM_LOCATION_TITLE to "Izinkan lokasi latar belakang untuk alarm tujuan",
-        FjalarStringKey.PERM_LOCATION_BODY to "Bangunkan Saya di memeriksa jarak di latar belakang hanya saat alarm aktif. Jarak dihitung di ponsel. Penyedia peta daring dapat mengetahui area yang ditampilkan.",
+        FjalarStringKey.PERM_LOCATION_BODY to "Bangunkan Saya di menggunakan data lokasi untuk mengaktifkan alarm tujuan meskipun aplikasi ditutup atau tidak digunakan, hanya saat alarm aktif. Jarak dihitung di ponsel. Penyedia peta daring dapat mengetahui area yang ditampilkan.",
         FjalarStringKey.PERM_LOCATION_GRANT to "Izinkan akses",
         FjalarStringKey.PERM_LOCATION_DISMISS to "Abaikan",
         FjalarStringKey.PERM_BACKGROUND_SETTINGS_BODY to "Pilih %s di pengaturan izin lokasi sistem. Peta tetap dapat digunakan tanpa izin ini, tetapi alarm terjadwal memerlukan lokasi latar belakang.",
         FjalarStringKey.PERM_BACKGROUND_SETTINGS_ACTION to "Lanjutkan",
+        FjalarStringKey.PRIVACY_POLICY_LINK to "Kebijakan Privasi",
 
         FjalarStringKey.SEARCH_PLACEHOLDER to "Cari stasiun atau tempat…",
         FjalarStringKey.SEARCH_CATEGORY_ALL to "Semua",
