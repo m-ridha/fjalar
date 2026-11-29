@@ -25,9 +25,12 @@ After the signed Android build and multiplatform verification both pass, the
 workflow attaches these files to the existing release:
 
 - `fjalar-vX.Y.Z[-suffix]-android.apk`: aligned, release-signed `arm64-v8a` Android APK (with `DebugProbesKt.bin` and redundant `META-INF` metadata excluded, and R8 shrinking guided by `androidApp/res/raw/keep.xml`).
-- `SHA256SUMS.txt`: SHA-256 checksum of the APK.
+- `fjalar-vX.Y.Z[-suffix]-android.aab`: release-signed `arm64-v8a` Android App Bundle packaged via `./kotlin package -m androidApp -p android -v release -f aab` and signed/verified with `jarsigner` (for Google Play distribution).
+- `SHA256SUMS.txt`: SHA-256 checksums of the Android APK and AAB.
 - `fjalar-vX.Y.Z[-suffix]-ios-unsigned.ipa`: unsigned physical-device iOS IPA (`iosArm64` / `Release-iphoneos`, `-Xbinary=smallBinary=true`, Xcode `-Os`/`-Osize`, symbol-stripped Mach-O binary, empty `compose-resources` pruned, and `ViewController.kt` excluded from bundle resources).
 - `SHA256SUMS-ios.txt`: SHA-256 checksum of the unsigned iOS IPA.
+
+The Android build job also emits the R8 `mapping.txt` file and uploads it as `fjalar-vX.Y.Z[-suffix]-android-mapping.txt` in the `release-android` GitHub Actions workflow artifact (retained for Play Console crash deobfuscation; not attached to the public GitHub Release).
 
 The exact commit associated with the release event is checked out for validation,
 building, and tests. Android uses the tag without `v` as `versionName` and this
@@ -71,8 +74,7 @@ gh secret set ANDROID_KEY_PASSWORD
 The latter commands prompt for values. Do not commit keys or passwords. Missing
 secrets fail the Android job. There is no fallback to a debug key or unsigned APK.
 The decoded keystore is created in a restricted temporary directory, removed by
-an exit trap, and excluded from uploaded artifacts. `zipalign` runs before
-`apksigner`, then both the signature and alignment are verified.
+an exit trap, and excluded from uploaded artifacts. `zipalign` runs before `apksigner` for the APK, `jarsigner` signs the `.aab` using `-storepass:env` / `-keypass:env` (so passwords are never passed in command arguments), and both signatures and alignment are verified.
 
 ## Publish and retry
 
@@ -90,8 +92,9 @@ If a job fails, correct its setup and re-run the failed jobs. The same workflow
 run retains its version code. Successful build artifacts are retained for seven
 days. If they expire, re-run all jobs. Before uploading anything, the workflow
 downloads any existing matching release assets (`fjalar-<tag>-android.apk`,
-`SHA256SUMS.txt`, and when present in `dist/`, `fjalar-<tag>-ios-unsigned.ipa`
-and `SHA256SUMS-ios.txt`) via `scripts/upload_release_assets.py` and compares
+`fjalar-<tag>-android.aab` when present in `dist/`, `SHA256SUMS.txt`, and when
+present in `dist/`, `fjalar-<tag>-ios-unsigned.ipa` and `SHA256SUMS-ios.txt`)
+via `scripts/upload_release_assets.py` and compares
 their SHA-256 hashes with the local files. Identical assets are preserved. Only
 missing files are uploaded, allowing a partial upload to finish safely. A
 differing asset stops the job without replacing or deleting anything. A rebuild

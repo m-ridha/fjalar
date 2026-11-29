@@ -34,7 +34,7 @@ jobs:
         run: python3 scripts/release_metadata.py "$RELEASE_TAG" "$BUILD_NUMBER"
 
   android:
-    name: Build signed Android APK
+    name: Build signed Android APK and AAB
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -61,7 +61,7 @@ jobs:
           key: ${{ runner.os }}-kotlin-${{ hashFiles('**/module.yaml', 'libs.versions.toml', 'kotlin') }}
           restore-keys: |
             ${{ runner.os }}-kotlin-
-      - name: Build, align, sign and verify release APK
+      - name: Build, align, sign and verify release APK and AAB
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -71,7 +71,10 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-android
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/*.aab
+            dist/*-android-mapping.txt
           if-no-files-found: error
           retention-days: 7
 
@@ -150,4 +153,4 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/upload_release_assets.py "$RELEASE_TAG"
-          echo "Release assets verified or uploaded for $RELEASE_TAG (signed Android APK and unsigned iOS IPA with SHA-256 checksums)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Release assets verified or uploaded for $RELEASE_TAG (signed Android APK/AAB and unsigned iOS IPA with SHA-256 checksums)." >> "$GITHUB_STEP_SUMMARY"
