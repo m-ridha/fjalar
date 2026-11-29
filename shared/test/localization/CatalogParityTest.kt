@@ -1,6 +1,8 @@
 package com.muhammadridha.fjalar.localization
 
 import com.muhammadridha.fjalar.domain.model.AppLocale
+import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
+import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -62,5 +64,29 @@ class CatalogParityTest {
             slideId.length > slideEn.length,
             "Expected Indonesian RINGING_SLIDE_TO_STOP ($slideId) to be longer than English ($slideEn)",
         )
+    }
+
+    @Test
+    fun privacyPolicyUrlAndLinksMatchPlayStoreRequirements() {
+        assertEquals(
+            "https://github.com/m-ridha/fjalar/blob/main/docs/privacy-policy.md",
+            PRIVACY_POLICY_URL,
+        )
+        assertEquals("Privacy Policy", FjalarStrings.get(FjalarStringKey.PRIVACY_POLICY_LINK, AppLocale.EN))
+        assertEquals("Kebijakan Privasi", FjalarStrings.get(FjalarStringKey.PRIVACY_POLICY_LINK, AppLocale.ID))
+    }
+
+    @Test
+    fun backgroundLocationDisclosureIncludesMandatoryPlayPhrasing() {
+        val enBody = FjalarStrings.get(FjalarStringKey.PERM_LOCATION_BODY, AppLocale.EN)
+        val idBody = FjalarStrings.get(FjalarStringKey.PERM_LOCATION_BODY, AppLocale.ID)
+
+        assertTrue(enBody.contains("collects location data to enable"))
+        assertTrue(enBody.contains("even when the app is closed or not in use"))
+        assertTrue(enBody.contains("only while an alarm is armed"))
+
+        assertTrue(idBody.contains("menggunakan data lokasi untuk mengaktifkan"))
+        assertTrue(idBody.contains("meskipun aplikasi ditutup atau tidak digunakan"))
+        assertTrue(idBody.contains("hanya saat alarm aktif"))
     }
 }

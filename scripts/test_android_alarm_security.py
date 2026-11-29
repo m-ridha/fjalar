@@ -12,11 +12,26 @@ class AndroidAlarmSecurityTests(unittest.TestCase):
 
     def setUp(self):
         """Parse AndroidManifest.xml and index activity declarations."""
-        self.application = ET.parse(ROOT / "androidApp/src/AndroidManifest.xml").getroot().find("application")
+        self.manifest = ET.parse(ROOT / "androidApp/src/AndroidManifest.xml").getroot()
+        self.application = self.manifest.find("application")
         self.activities = {
             activity.attrib[ANDROID + "name"]: activity
             for activity in self.application.findall("activity")
         }
+
+    def test_manifest_play_store_hardening(self):
+        """Verify allowBackup is disabled and SCHEDULE_EXACT_ALARM is capped at SDK 32."""
+        self.assertEqual("false", self.application.attrib.get(ANDROID + "allowBackup"))
+        permissions = {
+            perm.attrib[ANDROID + "name"]: perm
+            for perm in self.manifest.findall("uses-permission")
+        }
+        self.assertIn("android.permission.USE_EXACT_ALARM", permissions)
+        self.assertIn("android.permission.SCHEDULE_EXACT_ALARM", permissions)
+        self.assertEqual(
+            "32",
+            permissions["android.permission.SCHEDULE_EXACT_ALARM"].attrib.get(ANDROID + "maxSdkVersion"),
+        )
 
     def test_only_restricted_activity_can_show_over_keyguard(self):
         """Verify only AlarmActivity declares showWhenLocked in AndroidManifest.xml."""
