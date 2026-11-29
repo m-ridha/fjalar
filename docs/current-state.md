@@ -1,18 +1,19 @@
 # Current project state
 
-Source audit: 2026-11-27, based on main through PR #79, commit
-`bb6249e`. This records implemented behavior across Phases 1 through 10 and post-v0.3.0
+Source audit: 2026-11-29, based on main through PR #82, commit
+`c6ca8ec`. This records implemented behavior across Phases 1 through 10 and post-v0.3.0
 wiring, security, editor UX, app icon updates, Android map cartography, native splash
 gating, worldwide online place search (unified `Rail / MRT` / `Kereta / MRT` and
 `Bus Stop` / `Halte Bus` filtering, smooth debounced search transitions, and live-filtered
 `Recent destinations`), Liquid Glass v2 tokens, multi-device E2E polish, stationary-space
-Slide-to-Stop drag tracking, sibling ringing backdrop scrim, and release binary size
-optimization. Notion requirements and historical Stitch mockups may include planned future
-enhancements.
+Slide-to-Stop drag tracking, sibling ringing backdrop scrim, release binary size
+optimization, and Google Play Store readiness (signed `.aab` packaging, R8 `mapping.txt`
+retention, manifest hardening, and in-app/hosted privacy policy disclosures). Notion
+requirements and historical Stitch mockups may include planned future enhancements.
 
-## Release readiness (v0.5.2)
+## Release readiness (v0.5.3)
 
-Fjalar v0.5.2 ships core domain logic, Liquid Glass v2 UI (`#F2F3F8` Light canvas and
+Fjalar v0.5.3 ships core domain logic, Liquid Glass v2 UI (`#F2F3F8` Light canvas and
 `1 dp` pill rims), native startup splash with last-known-location viewport gating and
 unconditional API 31+ per-app night-mode sync, worldwide online place search
 (`PlaceSearchAdapter` with OSM Photon and Apple MapKit `MKLocalSearch`, including
@@ -59,12 +60,22 @@ multiplatform release packaging:
   until a fresh GPS fix arrives) without bypassing GPS accuracy filtering or
   `mustExitBeforeTrigger`.
 - **Automated Multiplatform Packaging & App Icons**: Headless build and packaging scripts build
-  and verify signed Android APKs (`scripts/build_release_android.sh`) and unsigned physical-device
-  iOS `.xcarchive` / `.ipa` packages (`scripts/build_release_ios.sh`, stamping
-  `CFBundleShortVersionString` and `CFBundleVersion` in both the outer archive plist and embedded
-  `Fjalar.app/Info.plist`) with SHA-256 checksums. Platform launcher icons and iOS 18 Light,
-  Dark, and Tinted appearances are generated from the crowing-bolt master artwork via
-  `scripts/generate_app_icons.py` within the 66 dp radial safe circle.
+  and verify signed Android APKs and signed Android App Bundles (`.aab`, via
+  `./kotlin package -m androidApp -p android -v release -f aab` + `jarsigner`, PR #81 `4d3578f`)
+  via `scripts/build_release_android.sh`, retain R8 `mapping.txt` in the `release-android`
+  workflow artifact, and build unsigned physical-device iOS `.xcarchive` / `.ipa` packages
+  (`scripts/build_release_ios.sh`, stamping `CFBundleShortVersionString` and `CFBundleVersion` in
+  both the outer archive plist and embedded `Fjalar.app/Info.plist`) with SHA-256 checksums.
+  Platform launcher icons and iOS 18 Light, Dark, and Tinted appearances are generated from the
+  crowing-bolt master artwork via `scripts/generate_app_icons.py` within the 66 dp radial safe
+  circle.
+- **Google Play Store Readiness (PR #81 `4d3578f` & PR #82 `c6ca8ec`)**: Upgraded
+  `androidx-navigation` to `2.10.0`, capped `SCHEDULE_EXACT_ALARM` at `android:maxSdkVersion="32"`
+  (retaining `USE_EXACT_ALARM`), set `android:allowBackup="false"`, updated `PERM_LOCATION_BODY`
+  (`en` & `id`) with Google Play's mandatory background-location disclosure phrasing, added the
+  hosted [Privacy Policy](privacy-policy.md) and Play Console
+  [declarations](google-play-declarations.md), and wired an in-app `PrivacyPolicyLink` on
+  `AlarmsScreen` and `BackgroundLocationPermissionDialog`.
 - **Android Map POI Cartography**: Three zoom-gated `SymbolLayer` tiers read Carto's existing
   `protomaps` -> `pois` vector tiles with zero extra tile requests, rendering themed vector
   sprites and OSM place-name labels. Neighborhood labels anchor above minor alleys below
@@ -447,6 +458,7 @@ and exit codes.
 | `Medium_Phone_API_37.0`, `iPhone 17` Simulator & `main` @ `580dd4f` release packaging (PRs #66 & #67, 2026-11-25) | (a) PR #66 Swarm cold-start vector splash visual & PIL verification across all 4 OS × App `VectorDrawable` states on `Medium_Phone_API_37.0` (`325 × 449 px` mark, exact `#FFFFFF`/`#000000` backgrounds, transparent eye cutout, `0` crashes) and Light/Dark single-scale SVG `UILaunchScreen` states on `iPhone 17` (`257 × 355 px` mark, `"Preserved Vector Representation": true` in `Assets.car`); (b) PR #67 release binary measurements (`13.06 MiB` `arm64-v8a` Android release APK with `@raw/alarm` preserved via `keep.xml`, and `11.09 MiB` stripped iOS unsigned `.ipa` / `32.35 MiB` `Fjalar.app` with `ViewController.kt` & `composeResources` absent). |
 | Android API 37 Emulator (`Medium_Phone_API_37.0`, `main` @ `3aa48a9` debug APK & unsigned `arm64-v8a` release APK, 2026-11-26) | Verified 1-tap OS Dark→Light theme toggle, dark `glassModal` `LanguageDropdown`, `EN <-> ID` switch, top-anchored `SearchPlacesOverlay` with `mInputShown=true` keyboard auto-focus & live Photon results, Map Picker pan-safe pin/place-name preservation, editor auto-label from picked place name, inline `NO_DESTINATION` & `NAME_REQUIRED` error borders, `Discard changes?` dialog, and Save/Toggle/Delete back to `No Alarms Yet`. Measured unsigned `arm64-v8a` release APK at `13,697,888 B` (`13.06 MiB`). |
 | Ramus Cloud Android (`main` @ `3aa48a9` debug APK, 2026-11-26) | Verified install/launch, runtime permission prompts, Main Map top-anchored search + auto-focus typing + browse select, theme toggle, language dropdown, Map Picker search/recents/pan-preservation, and editor auto-label (`0` app crashes observed; session ended at Save due to monthly Ramus account quota exhaustion). |
+| 5-Device Local E2E Matrix (`main` @ `c6ca8ec` / PR #82, 2026-11-29) | Verified `5/5 PASS` with `0` Fjalar crashes/ANRs across `Medium_Phone_API_37.0`, `Medium_Tablet`, `iPhone 17`, `iPhone 18 Pro Max`, and `iPad Pro 13-inch (M5)`, including in-app `PrivacyPolicyLink` and Play background-location disclosure rendering on `AlarmsScreen` and `BackgroundLocationPermissionDialog`. |
 
 These observations do not establish map-bearing rotation or reproduce the earlier
 missing-pin report. Still unverified on Android: completing the locked-screen
