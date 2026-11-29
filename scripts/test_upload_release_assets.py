@@ -13,12 +13,18 @@ from upload_release_assets import sha256, upload_assets
 
 
 class UploadReleaseAssetsTest(unittest.TestCase):
-    def exercise(self, existing, fail_upload=False, include_ios=False):
+    def exercise(self, existing, fail_upload=False, include_ios=False, include_aab=False):
         with TemporaryDirectory() as temporary:
             directory = Path(temporary)
             apk = directory / "fjalar-v1.2.3-android.apk"
             apk.write_bytes(b"signed apk fixture")
-            checksum = f"{sha256(apk)}  {apk.name}\n".encode()
+            checksum_lines = [f"{sha256(apk)}  {apk.name}\n"]
+
+            aab = directory / "fjalar-v1.2.3-android.aab"
+            if include_aab:
+                aab.write_bytes(b"signed aab fixture")
+                checksum_lines.append(f"{sha256(aab)}  {aab.name}\n")
+            checksum = "".join(checksum_lines).encode()
 
             ipa = directory / "fjalar-v1.2.3-ios-unsigned.ipa"
             ios_checksum = b""
@@ -136,6 +142,30 @@ class UploadReleaseAssetsTest(unittest.TestCase):
         self.assertEqual(
             [Path(path).name for path in calls[-1][5:]],
             ["fjalar-v1.2.3-ios-unsigned.ipa", "SHA256SUMS-ios.txt"],
+        )
+
+    def test_new_release_uploads_aab_and_combined_checksum_when_present(self):
+        """Uploads APK, AAB, and combined SHA256SUMS.txt when the signed AAB exists."""
+        calls, error, uploaded_checksums = self.exercise({}, include_aab=True)
+        self.assertIsNone(error)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][2], "upload")
+        self.assertEqual(
+            [Path(path).name for path in calls[0][5:]],
+            [
+                "fjalar-v1.2.3-android.apk",
+                "fjalar-v1.2.3-android.aab",
+                "SHA256SUMS.txt",
+            ],
+        )
+        expected_apk_digest = hashlib.sha256(b"signed apk fixture").hexdigest()
+        expected_aab_digest = hashlib.sha256(b"signed aab fixture").hexdigest()
+        self.assertEqual(
+            uploaded_checksums,
+            [
+                f"{expected_apk_digest}  fjalar-v1.2.3-android.apk\n"
+                f"{expected_aab_digest}  fjalar-v1.2.3-android.aab\n"
+            ],
         )
 
 

@@ -22,9 +22,15 @@ def sha256(path: Path) -> str:
 def upload_assets(tag: str, directory: Path) -> None:
     release_metadata(tag, 1)  # Validate the tag before constructing paths or CLI arguments.
     apk = directory / f"fjalar-{tag}-android.apk"
+    aab = directory / f"fjalar-{tag}-android.aab"
     checksum = directory / "SHA256SUMS.txt"
-    checksum.write_text(f"{sha256(apk)}  {apk.name}\n")
-    files = [apk, checksum]
+    checksum_lines = [f"{sha256(apk)}  {apk.name}\n"]
+    files = [apk]
+    if aab.is_file():
+        checksum_lines.append(f"{sha256(aab)}  {aab.name}\n")
+        files.append(aab)
+    checksum.write_text("".join(checksum_lines))
+    files.append(checksum)
 
     ipa = directory / f"fjalar-{tag}-ios-unsigned.ipa"
     if ipa.is_file():

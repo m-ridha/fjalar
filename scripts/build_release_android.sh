@@ -11,6 +11,7 @@ set -euo pipefail
 
 python3 scripts/release_metadata.py "$RELEASE_TAG" "$BUILD_NUMBER" --android-module androidApp/module.yaml
 ./kotlin build -m androidApp -p android -v release
+./kotlin package -m androidApp -p android -v release -f aab
 
 umask 077
 signing_dir=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/fjalar-signing.XXXXXX")
@@ -49,3 +50,27 @@ asset="dist/fjalar-${RELEASE_TAG}-android.apk"
 "$build_tools/zipalign" -c -P 16 4 "$asset"
 # Signing may produce an .idsig sidecar. Only the APK is a release asset.
 rm -f "${asset}.idsig"
+
+aab_path=$(python3 - <<'PY'
+from pathlib import Path
+
+aabs = list(Path("build/tasks/_androidApp_bundleAndroid").glob("*.aab"))
+if len(aabs) != 1:
+    raise SystemExit(f"Expected exactly one release AAB, found {len(aabs)}")
+print(aabs[0])
+PY
+)
+aab_asset="dist/fjalar-${RELEASE_TAG}-android.aab"
+jarsigner \
+    -keystore "$RELEASE_KEYSTORE_PATH" \
+    -storepass:env ANDROID_KEYSTORE_PASSWORD \
+    -keypass:env ANDROID_KEY_PASSWORD \
+    -signedjar "$aab_asset" \
+    "$aab_path" \
+    "$ANDROID_KEY_ALIAS"
+jarsigner -verify -verbose -certs "$aab_asset"
+
+mapping_path="build/tasks/_androidApp_bundleAndroid/gradle-project/build/_androidApp/outputs/mapping/release/mapping.txt"
+if [[ -f "$mapping_path" ]]; then
+    cp "$mapping_path" "dist/fjalar-${RELEASE_TAG}-android-mapping.txt"
+fi
