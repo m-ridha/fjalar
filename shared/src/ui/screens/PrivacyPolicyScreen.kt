@@ -1,6 +1,7 @@
 package com.muhammadridha.fjalar.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +16,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -145,8 +149,20 @@ internal fun privacyPolicyIosPermissionItems(): List<PrivacyPolicyPermissionItem
 internal fun privacyPolicyHeroBadgeTextColor(colors: LiquidGlassColors): Color =
     if (colors.isDark) colors.armed else Color(0xFF146C2E)
 
+internal fun privacyPolicyHeroBadgeFillColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) Color(0xFF00E676).copy(alpha = 0.12f) else Color(0xFF146C2E).copy(alpha = 0.10f)
+
+internal fun privacyPolicyHeroBadgeBorderColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) Color(0xFF00E676).copy(alpha = 0.35f) else Color(0xFF146C2E).copy(alpha = 0.30f)
+
 internal fun privacyPolicyActionTextColor(colors: LiquidGlassColors): Color =
     if (colors.isDark) colors.primary else Color(0xFF0056B3)
+
+internal fun privacyPolicyPermissionChipFillColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) Color(0xFF00D2FF).copy(alpha = 0.10f) else Color(0xFF0056B3).copy(alpha = 0.07f)
+
+internal fun privacyPolicyPermissionChipBorderColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) Color(0xFF00D2FF).copy(alpha = 0.26f) else Color(0xFF0056B3).copy(alpha = 0.16f)
 
 internal fun privacyPolicySections(): List<PrivacyPolicySectionSpec> = listOf(
     PrivacyPolicySectionSpec.Bullets(
@@ -256,12 +272,13 @@ fun PrivacyPolicyContent(
                     .weight(1f)
                     .widthIn(min = 120.dp)
                     .heightIn(min = 48.dp),
-                contentAlignment = Alignment.CenterStart,
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = screenTitle,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = colors.textPrimary,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
             }
@@ -357,6 +374,7 @@ private fun PrivacyPolicyHeroCard(
     chipKeys: List<FjalarStringKey>,
 ) {
     val colors = LiquidGlassTheme.colors
+    val pillBorderWidth = if (colors.isReducedTransparency) 1.5.dp else 1.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -365,6 +383,14 @@ private fun PrivacyPolicyHeroCard(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
+            modifier = Modifier
+                .background(privacyPolicyHeroBadgeFillColor(colors), CircleShape)
+                .border(
+                    width = pillBorderWidth,
+                    color = privacyPolicyHeroBadgeBorderColor(colors),
+                    shape = CircleShape,
+                )
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -399,11 +425,19 @@ private fun PrivacyPolicyHeroCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (chipKey in chipKeys) {
-                Box(
+                Row(
                     modifier = Modifier
                         .glassSurface(level = GlassLevel.PILL, shape = CircleShape)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .background(privacyPolicyHeroBadgeTextColor(colors), CircleShape)
+                            .clearAndSetSemantics {},
+                    )
                     Text(
                         text = FjalarStrings.get(chipKey, locale),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
@@ -431,7 +465,7 @@ private fun PrivacyPolicyBulletCard(
         Text(
             text = FjalarStrings.get(section.titleKey, locale),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
+            color = privacyPolicyActionTextColor(colors),
             modifier = Modifier.semantics { heading() },
         )
 
@@ -474,7 +508,7 @@ private fun PrivacyPolicyPermissionsCard(
         Text(
             text = FjalarStrings.get(section.titleKey, locale),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
+            color = privacyPolicyActionTextColor(colors),
             modifier = Modifier.semantics { heading() },
         )
 
@@ -482,6 +516,11 @@ private fun PrivacyPolicyPermissionsCard(
             header = FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_ANDROID_HEADER, locale),
             items = section.androidItems,
             locale = locale,
+        )
+
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = colors.borderSubtle,
         )
 
         PrivacyPolicyPermissionGroup(
@@ -537,6 +576,7 @@ private fun PrivacyPolicyPermissionRow(
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
         )
+        val chipBorderWidth = if (colors.isReducedTransparency) 1.5.dp else 1.dp
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -545,13 +585,18 @@ private fun PrivacyPolicyPermissionRow(
             for (identifier in item.permissionIdentifiers) {
                 Box(
                     modifier = Modifier
-                        .glassSurface(level = GlassLevel.PILL, shape = RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .background(privacyPolicyPermissionChipFillColor(colors), CircleShape)
+                        .border(
+                            width = chipBorderWidth,
+                            color = privacyPolicyPermissionChipBorderColor(colors),
+                            shape = CircleShape,
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = identifier,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.textSecondary,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                        color = privacyPolicyActionTextColor(colors),
                     )
                 }
             }
@@ -578,7 +623,7 @@ private fun PrivacyPolicyDeletionCard(
         Text(
             text = FjalarStrings.get(section.titleKey, locale),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
+            color = privacyPolicyActionTextColor(colors),
             modifier = Modifier.semantics { heading() },
         )
 

@@ -94,11 +94,19 @@ class PrivacyPolicyContentTest {
         for (palette in palettes) {
             val sheetBg = compositeOver(palette.glassSheet, palette.canvas)
             val pillBg = compositeOver(palette.glassPill, palette.canvas)
+            val heroPillBg = compositeOver(privacyPolicyHeroBadgeFillColor(palette), sheetBg)
+            val permChipBg = compositeOver(privacyPolicyPermissionChipFillColor(palette), sheetBg)
 
             val badgeRatio = contrastRatio(privacyPolicyHeroBadgeTextColor(palette), sheetBg)
             assertTrue(
                 badgeRatio >= 4.5,
                 "Hero badge contrast ratio $badgeRatio below 4.5 for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
+            )
+
+            val tintedHeroPillRatio = contrastRatio(privacyPolicyHeroBadgeTextColor(palette), heroPillBg)
+            assertTrue(
+                tintedHeroPillRatio >= 4.5,
+                "Tinted hero pill contrast ratio $tintedHeroPillRatio below 4.5 for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
             )
 
             val actionOnPillRatio = contrastRatio(privacyPolicyActionTextColor(palette), pillBg)
@@ -111,6 +119,12 @@ class PrivacyPolicyContentTest {
             assertTrue(
                 actionOnSheetRatio >= 4.5,
                 "Action/header contrast ratio $actionOnSheetRatio below 4.5 on sheet for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
+            )
+
+            val permChipRatio = contrastRatio(privacyPolicyActionTextColor(palette), permChipBg)
+            assertTrue(
+                permChipRatio >= 4.5,
+                "Accent permission chip contrast ratio $permChipRatio below 4.5 for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
             )
         }
     }
