@@ -33,6 +33,34 @@ class AndroidAlarmSecurityTests(unittest.TestCase):
             permissions["android.permission.SCHEDULE_EXACT_ALARM"].attrib.get(ANDROID + "maxSdkVersion"),
         )
 
+    def test_backup_and_device_transfer_exclude_shared_preferences(self):
+        """Verify cloud backup and D2D transfer rules exclude all SharedPreferences."""
+        self.assertEqual(
+            "@xml/data_extraction_rules",
+            self.application.attrib.get(ANDROID + "dataExtractionRules"),
+        )
+        self.assertEqual(
+            "@xml/backup_rules",
+            self.application.attrib.get(ANDROID + "fullBackupContent"),
+        )
+        extraction = ET.parse(ROOT / "androidApp/res/xml/data_extraction_rules.xml").getroot()
+        self.assertEqual("data-extraction-rules", extraction.tag)
+        for section in ("cloud-backup", "device-transfer"):
+            node = extraction.find(section)
+            self.assertIsNotNone(node, f"Missing <{section}> in data_extraction_rules.xml")
+            excludes = {
+                (exclude.attrib.get("domain"), exclude.attrib.get("path"))
+                for exclude in node.findall("exclude")
+            }
+            self.assertIn(("sharedpref", "."), excludes, f"<{section}> must exclude sharedpref")
+        full_backup = ET.parse(ROOT / "androidApp/res/xml/backup_rules.xml").getroot()
+        self.assertEqual("full-backup-content", full_backup.tag)
+        excludes = {
+            (exclude.attrib.get("domain"), exclude.attrib.get("path"))
+            for exclude in full_backup.findall("exclude")
+        }
+        self.assertIn(("sharedpref", "."), excludes)
+
     def test_only_restricted_activity_can_show_over_keyguard(self):
         """Verify only AlarmActivity declares showWhenLocked in AndroidManifest.xml."""
         privileged = []

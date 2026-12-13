@@ -145,4 +145,51 @@ class LocationPermissionsTest {
         assertTrue(shouldSuppressAndroidPermissionBanner(showBackgroundRationale = false, isPermissionPromptInFlight = true))
         assertTrue(shouldSuppressAndroidPermissionBanner(showBackgroundRationale = true, isPermissionPromptInFlight = true))
     }
+
+    @Test
+    fun fullScreenIntentPromptIsLimitedToAndroid14PlusWhenDeniedAndAlarmEnabled() {
+        // Pre-Android 14 grants FSI automatically and must not prompt.
+        assertFalse(
+            shouldPromptForFullScreenIntent(
+                apiLevel = 33,
+                canUseFullScreenIntent = false,
+                hasEnabledAlarm = true,
+                bannerDismissed = false,
+            ),
+        )
+
+        // Android 14+ requires a denied FSI permission, at least one enabled alarm, and active banner state.
+        assertTrue(
+            shouldPromptForFullScreenIntent(
+                apiLevel = 34,
+                canUseFullScreenIntent = false,
+                hasEnabledAlarm = true,
+                bannerDismissed = false,
+            ),
+        )
+        assertFalse(
+            shouldPromptForFullScreenIntent(
+                apiLevel = 34,
+                canUseFullScreenIntent = true,
+                hasEnabledAlarm = true,
+                bannerDismissed = false,
+            ),
+        )
+        assertFalse(
+            shouldPromptForFullScreenIntent(
+                apiLevel = 34,
+                canUseFullScreenIntent = false,
+                hasEnabledAlarm = false,
+                bannerDismissed = false,
+            ),
+        )
+        assertFalse(
+            shouldPromptForFullScreenIntent(
+                apiLevel = 34,
+                canUseFullScreenIntent = false,
+                hasEnabledAlarm = true,
+                bannerDismissed = true,
+            ),
+        )
+    }
 }

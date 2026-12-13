@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 11 and lower (API 30-) full-backup rules.
+    allowBackup="false" already disables Auto Backup; this keeps SharedPreferences excluded
+    defensively if a backup transport ever reads the rules.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>
