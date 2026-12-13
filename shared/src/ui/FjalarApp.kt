@@ -106,19 +106,24 @@ fun FjalarApp(
     showFullScreenIntentBanner: Boolean = false,
     onOpenFullScreenIntentSettings: (() -> Unit)? = null,
     onDismissFullScreenIntentBanner: (() -> Unit)? = null,
+    isMapObscured: Boolean = false,
     navController: NavHostController = rememberNavController(),
 ) {
     var dockHeight by remember { mutableStateOf(100.dp) }
     val uiState by viewModel.uiState.collectAsState()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val isMapPickerRoute = navBackStackEntry?.destination?.hasRoute<MapPickerRoute>() == true
     val editorSnackbarHostState = remember { SnackbarHostState() }
     val editorNoticeScope = rememberCoroutineScope()
     var lastQueuedEditorNoticeId by remember(viewModel) { mutableStateOf(0L) }
-    androidx.compose.runtime.DisposableEffect(currentRoute, viewModel) {
+    androidx.compose.runtime.DisposableEffect(currentRoute, isMapPickerRoute, isMapObscured, viewModel) {
         viewModel.onMapVisibilityChanged(
-            currentRoute == null || com.muhammadridha.fjalar.ui.navigation.isMapRoute(currentRoute) ||
-                navBackStackEntry?.destination?.hasRoute<MapPickerRoute>() == true,
+            isMapScreenVisible(
+                currentRoute = currentRoute,
+                isMapPickerRoute = isMapPickerRoute,
+                isMapObscured = isMapObscured,
+            ),
         )
         onDispose { viewModel.onMapVisibilityChanged(false) }
     }
@@ -146,7 +151,6 @@ fun FjalarApp(
 
         var permissionBannerDismissed by rememberSaveable { mutableStateOf(false) }
 
-        val isMapPickerRoute = navBackStackEntry?.destination?.hasRoute<MapPickerRoute>() == true
         LaunchedEffect(isMapPickerRoute) {
             if (isMapPickerRoute) {
                 editorSnackbarHostState.currentSnackbarData?.dismiss()
@@ -689,6 +693,16 @@ internal fun shouldDisplayEditorNotice(
     if (notice == null || isMapPickerRoute) return false
     return notice == AlarmEditorNotice.UPDATE_FAILED || isBottomBarVisible || hasActiveDraft
 }
+
+internal fun isMapScreenVisible(
+    currentRoute: String?,
+    isMapPickerRoute: Boolean,
+    isMapObscured: Boolean,
+): Boolean = !isMapObscured && (
+    currentRoute == null ||
+        com.muhammadridha.fjalar.ui.navigation.isMapRoute(currentRoute) ||
+        isMapPickerRoute
+    )
 
 internal fun shouldShowLocationPermissionBanner(
     hasLocationPermission: Boolean,

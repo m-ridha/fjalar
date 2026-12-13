@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,6 +43,7 @@ import com.muhammadridha.fjalar.ui.components.LanguageDropdown
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import com.muhammadridha.fjalar.ui.theme.GlassLevel
+import com.muhammadridha.fjalar.ui.theme.LiquidGlassColors
 import com.muhammadridha.fjalar.ui.theme.LiquidGlassTheme
 import com.muhammadridha.fjalar.ui.theme.glassSurface
 
@@ -61,7 +63,8 @@ internal sealed interface PrivacyPolicySectionSpec {
 
     data class Permissions(
         override val titleKey: FjalarStringKey,
-        val items: List<PrivacyPolicyPermissionItem>,
+        val androidItems: List<PrivacyPolicyPermissionItem>,
+        val iosItems: List<PrivacyPolicyPermissionItem>,
     ) : PrivacyPolicySectionSpec
 
     data class DeletionAndSupport(
@@ -120,6 +123,31 @@ internal fun privacyPolicyPermissionItems(): List<PrivacyPolicyPermissionItem> =
     ),
 )
 
+internal fun privacyPolicyIosPermissionItems(): List<PrivacyPolicyPermissionItem> = listOf(
+    PrivacyPolicyPermissionItem(
+        titleKey = FjalarStringKey.PRIVACY_PERM_IOS_LOCATION_TITLE,
+        descriptionKey = FjalarStringKey.PRIVACY_PERM_IOS_LOCATION_DESC,
+        permissionIdentifiers = listOf(
+            "NSLocationWhenInUseUsageDescription",
+            "NSLocationAlwaysAndWhenInUseUsageDescription",
+        ),
+    ),
+    PrivacyPolicyPermissionItem(
+        titleKey = FjalarStringKey.PRIVACY_PERM_IOS_NOTIF_BG_TITLE,
+        descriptionKey = FjalarStringKey.PRIVACY_PERM_IOS_NOTIF_BG_DESC,
+        permissionIdentifiers = listOf(
+            "UNUserNotificationCenter",
+            "BGTaskScheduler",
+        ),
+    ),
+)
+
+internal fun privacyPolicyHeroBadgeTextColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) colors.armed else Color(0xFF146C2E)
+
+internal fun privacyPolicyActionTextColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) colors.primary else Color(0xFF0056B3)
+
 internal fun privacyPolicySections(): List<PrivacyPolicySectionSpec> = listOf(
     PrivacyPolicySectionSpec.Bullets(
         titleKey = FjalarStringKey.PRIVACY_SEC1_TITLE,
@@ -148,7 +176,8 @@ internal fun privacyPolicySections(): List<PrivacyPolicySectionSpec> = listOf(
     ),
     PrivacyPolicySectionSpec.Permissions(
         titleKey = FjalarStringKey.PRIVACY_SEC4_TITLE,
-        items = privacyPolicyPermissionItems(),
+        androidItems = privacyPolicyPermissionItems(),
+        iosItems = privacyPolicyIosPermissionItems(),
     ),
     PrivacyPolicySectionSpec.DeletionAndSupport(
         titleKey = FjalarStringKey.PRIVACY_SEC5_TITLE,
@@ -311,7 +340,7 @@ fun PrivacyPolicyContent(
                         Text(
                             text = viewOnlineLabel,
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = colors.primary,
+                            color = privacyPolicyActionTextColor(colors),
                             textAlign = TextAlign.Center,
                         )
                     }
@@ -347,7 +376,7 @@ private fun PrivacyPolicyHeroCard(
             Text(
                 text = FjalarStrings.get(FjalarStringKey.PRIVACY_HERO_BADGE, locale),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.armed,
+                color = privacyPolicyHeroBadgeTextColor(colors),
             )
         }
 
@@ -415,7 +444,7 @@ private fun PrivacyPolicyBulletCard(
                 Text(
                     text = "•",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.primary,
+                    color = privacyPolicyActionTextColor(colors),
                     modifier = Modifier.clearAndSetSemantics {},
                 )
                 Text(
@@ -429,7 +458,6 @@ private fun PrivacyPolicyBulletCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PrivacyPolicyPermissionsCard(
     section: PrivacyPolicySectionSpec.Permissions,
@@ -450,39 +478,81 @@ private fun PrivacyPolicyPermissionsCard(
             modifier = Modifier.semantics { heading() },
         )
 
-        for (item in section.items) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = FjalarStrings.get(item.titleKey, locale),
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = FjalarStrings.get(item.descriptionKey, locale),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary,
-                )
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+        PrivacyPolicyPermissionGroup(
+            header = FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_ANDROID_HEADER, locale),
+            items = section.androidItems,
+            locale = locale,
+        )
+
+        PrivacyPolicyPermissionGroup(
+            header = FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_IOS_HEADER, locale),
+            items = section.iosItems,
+            locale = locale,
+        )
+    }
+}
+
+@Composable
+private fun PrivacyPolicyPermissionGroup(
+    header: String,
+    items: List<PrivacyPolicyPermissionItem>,
+    locale: AppLocale,
+) {
+    val colors = LiquidGlassTheme.colors
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = header,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            color = privacyPolicyActionTextColor(colors),
+            modifier = Modifier.semantics { heading() },
+        )
+
+        for (item in items) {
+            PrivacyPolicyPermissionRow(item = item, locale = locale)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrivacyPolicyPermissionRow(
+    item: PrivacyPolicyPermissionItem,
+    locale: AppLocale,
+) {
+    val colors = LiquidGlassTheme.colors
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = FjalarStrings.get(item.titleKey, locale),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textPrimary,
+        )
+        Text(
+            text = FjalarStrings.get(item.descriptionKey, locale),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (identifier in item.permissionIdentifiers) {
+                Box(
+                    modifier = Modifier
+                        .glassSurface(level = GlassLevel.PILL, shape = RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    for (identifier in item.permissionIdentifiers) {
-                        Box(
-                            modifier = Modifier
-                                .glassSurface(level = GlassLevel.PILL, shape = RoundedCornerShape(8.dp))
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                        ) {
-                            Text(
-                                text = identifier,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textSecondary,
-                            )
-                        }
-                    }
+                    Text(
+                        text = identifier,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textSecondary,
+                    )
                 }
             }
         }
@@ -534,7 +604,7 @@ private fun PrivacyPolicyDeletionCard(
             Text(
                 text = supportLabel,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.primary,
+                color = privacyPolicyActionTextColor(colors),
                 textAlign = TextAlign.Center,
             )
         }

@@ -1,10 +1,18 @@
 package com.muhammadridha.fjalar.ui.screens
 
+import androidx.compose.ui.graphics.Color
 import com.muhammadridha.fjalar.domain.model.AppLocale
 import com.muhammadridha.fjalar.localization.PRIVACY_ISSUES_URL
 import com.muhammadridha.fjalar.localization.PRIVACY_POLICY_URL
+import com.muhammadridha.fjalar.ui.theme.DarkLiquidGlassColors
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
+import com.muhammadridha.fjalar.ui.theme.LightLiquidGlassColors
+import com.muhammadridha.fjalar.ui.theme.ReducedTransparencyDarkLiquidGlassColors
+import com.muhammadridha.fjalar.ui.theme.ReducedTransparencyLightLiquidGlassColors
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -30,8 +38,10 @@ class PrivacyPolicyContentTest {
         assertEquals(3, sec3.bulletKeys.size)
 
         val sec4 = assertIs<PrivacyPolicySectionSpec.Permissions>(sections[3])
-        assertEquals(4, sec4.items.size)
-        assertTrue(sec4.items.all { it.permissionIdentifiers.isNotEmpty() })
+        assertEquals(4, sec4.androidItems.size)
+        assertEquals(2, sec4.iosItems.size)
+        assertTrue(sec4.androidItems.all { it.permissionIdentifiers.isNotEmpty() })
+        assertTrue(sec4.iosItems.all { it.permissionIdentifiers.isNotEmpty() })
 
         val sec5 = assertIs<PrivacyPolicySectionSpec.DeletionAndSupport>(sections[4])
         assertEquals(FjalarStringKey.PRIVACY_SUPPORT_CTA, sec5.supportCtaKey)
@@ -43,11 +53,17 @@ class PrivacyPolicyContentTest {
             for (section in sections) {
                 assertTrue(FjalarStrings.get(section.titleKey, locale).isNotBlank())
             }
+            assertTrue(FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_ANDROID_HEADER, locale).isNotBlank())
+            assertTrue(FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_IOS_HEADER, locale).isNotBlank())
+            for (item in sec4.androidItems + sec4.iosItems) {
+                assertTrue(FjalarStrings.get(item.titleKey, locale).isNotBlank())
+                assertTrue(FjalarStrings.get(item.descriptionKey, locale).isNotBlank())
+            }
         }
     }
 
     @Test
-    fun sectionCopiesReflectDisclosureBackupExclusionAndLinks() {
+    fun sectionCopiesReflectDisclosureBackupExclusionIosLimitsAndLinks() {
         val enArmed = FjalarStrings.get(FjalarStringKey.PRIVACY_SEC1_BULLET_ARMED, AppLocale.EN)
         val idArmed = FjalarStrings.get(FjalarStringKey.PRIVACY_SEC1_BULLET_ARMED, AppLocale.ID)
         assertTrue(enArmed.contains("even when the app is closed or not in use"))
@@ -58,7 +74,73 @@ class PrivacyPolicyContentTest {
         assertTrue(enBackup.contains("allowBackup") && enBackup.contains("dataExtractionRules"))
         assertTrue(idBackup.contains("allowBackup") && idBackup.contains("dataExtractionRules"))
 
+        val enIosBg = FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_IOS_NOTIF_BG_DESC, AppLocale.EN)
+        val idIosBg = FjalarStrings.get(FjalarStringKey.PRIVACY_PERM_IOS_NOTIF_BG_DESC, AppLocale.ID)
+        assertTrue(enIosBg.contains("best-effort"))
+        assertTrue(idIosBg.contains("best-effort"))
+
         assertEquals("https://github.com/m-ridha/fjalar/blob/main/docs/privacy-policy.md", PRIVACY_POLICY_URL)
         assertEquals("https://github.com/m-ridha/fjalar/issues", PRIVACY_ISSUES_URL)
+    }
+
+    @Test
+    fun badgeAndActionColorsMeetWcagAaContrastAcrossAllPalettes() {
+        val palettes = listOf(
+            LightLiquidGlassColors,
+            DarkLiquidGlassColors,
+            ReducedTransparencyLightLiquidGlassColors,
+            ReducedTransparencyDarkLiquidGlassColors,
+        )
+        for (palette in palettes) {
+            val sheetBg = compositeOver(palette.glassSheet, palette.canvas)
+            val pillBg = compositeOver(palette.glassPill, palette.canvas)
+
+            val badgeRatio = contrastRatio(privacyPolicyHeroBadgeTextColor(palette), sheetBg)
+            assertTrue(
+                badgeRatio >= 4.5,
+                "Hero badge contrast ratio $badgeRatio below 4.5 for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
+            )
+
+            val actionOnPillRatio = contrastRatio(privacyPolicyActionTextColor(palette), pillBg)
+            assertTrue(
+                actionOnPillRatio >= 4.5,
+                "Action CTA contrast ratio $actionOnPillRatio below 4.5 on pill for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
+            )
+
+            val actionOnSheetRatio = contrastRatio(privacyPolicyActionTextColor(palette), sheetBg)
+            assertTrue(
+                actionOnSheetRatio >= 4.5,
+                "Action/header contrast ratio $actionOnSheetRatio below 4.5 on sheet for isDark=${palette.isDark} reduced=${palette.isReducedTransparency}",
+            )
+        }
+    }
+
+    private fun compositeOver(foreground: Color, background: Color): Color {
+        val alpha = foreground.alpha
+        val invAlpha = 1f - alpha
+        return Color(
+            red = foreground.red * alpha + background.red * invAlpha,
+            green = foreground.green * alpha + background.green * invAlpha,
+            blue = foreground.blue * alpha + background.blue * invAlpha,
+            alpha = 1f,
+        )
+    }
+
+    private fun contrastRatio(foreground: Color, background: Color): Double {
+        val l1 = relativeLuminance(foreground)
+        val l2 = relativeLuminance(background)
+        val lighter = max(l1, l2)
+        val darker = min(l1, l2)
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    private fun relativeLuminance(color: Color): Double {
+        fun channelLuminance(c: Float): Double {
+            val d = c.toDouble()
+            return if (d <= 0.04045) d / 12.92 else ((d + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * channelLuminance(color.red) +
+            0.7152 * channelLuminance(color.green) +
+            0.0722 * channelLuminance(color.blue)
     }
 }

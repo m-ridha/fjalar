@@ -17,6 +17,7 @@ fun App(
     showFullScreenIntentBanner: Boolean = false,
     onOpenFullScreenIntentSettings: (() -> Unit)? = null,
     onDismissFullScreenIntentBanner: (() -> Unit)? = null,
+    isMapObscured: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     FjalarApp(
@@ -28,5 +29,6 @@ fun App(
         showFullScreenIntentBanner = showFullScreenIntentBanner,
         onOpenFullScreenIntentSettings = onOpenFullScreenIntentSettings,
         onDismissFullScreenIntentBanner = onDismissFullScreenIntentBanner,
+        isMapObscured = isMapObscured,
     )
 }

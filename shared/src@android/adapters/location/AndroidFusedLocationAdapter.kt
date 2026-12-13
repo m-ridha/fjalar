@@ -122,7 +122,14 @@ class AndroidFusedLocationAdapter(
         stream.publish(LocationFix(coordinates, horizontalAccuracyMeters, observedAt, observation))
         val generation = stream.currentGeneration()
         adapterScope.launch {
-            if (stream.isCurrent(generation)) forwardLocationUpdate(coordinates, horizontalAccuracyMeters)
+            if (!stream.isCurrent(generation)) return@launch
+            try {
+                forwardLocationUpdate(coordinates, horizontalAccuracyMeters)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Throwable) {
+                // Isolate native callback and teardown-time resolution errors from adapterScope.
+            }
         }
     }
 
@@ -137,14 +144,8 @@ class AndroidFusedLocationAdapter(
     }
 
     private suspend fun forwardLocationUpdate(coordinates: GeoCoordinates, accuracy: Float) {
-        try {
-            val port = updatePort ?: updatePortProvider?.invoke()
-            port?.handleLocationUpdate(coordinates, accuracy)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (_: Throwable) {
-            // Isolate update handler and teardown-time resolution errors from the adapter scope.
-        }
+        val port = updatePort ?: updatePortProvider?.invoke()
+        port?.handleLocationUpdate(coordinates, accuracy)
     }
 
     fun close() {

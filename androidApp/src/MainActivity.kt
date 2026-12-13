@@ -268,6 +268,7 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onDismissFullScreenIntentBanner = { fsiBannerDismissed = true },
+                    isMapObscured = showBackgroundRationale && showRationalePrivacyPolicy,
                 )
             }
 
@@ -310,7 +311,10 @@ class MainActivity : ComponentActivity() {
                     if (showRationalePrivacyPolicy) {
                         Dialog(
                             onDismissRequest = { showRationalePrivacyPolicy = false },
-                            properties = DialogProperties(usePlatformDefaultWidth = false),
+                            properties = DialogProperties(
+                                usePlatformDefaultWidth = false,
+                                decorFitsSystemWindows = false,
+                            ),
                         ) {
                             PrivacyPolicyContent(
                                 locale = permissionUiState.appLocale,
