@@ -21,7 +21,7 @@ Wake Me at collects location data to enable destination wake-up alarms even when
 
 ## 2. On-Device Storage & Backups
 
-- **100% Local Storage:** Saved alarms, trigger radii, schedules, recent destinations, and app preferences (theme, language, sound) are stored strictly in on-device storage (`SharedPreferences` on Android, `NSUserDefaults` on iOS).
+- **100% Local Storage:** Saved alarms (including per-alarm sound and vibration settings), trigger radii, schedules, recent destinations, app preferences (theme and language), last-known device coordinates (updated locally when moving at least 100 m to prevent cold-start map flashes), and local Android permission-prompt tracking flags are stored strictly in on-device storage (`SharedPreferences` on Android, `NSUserDefaults` on iOS).
 - **No Cloud Backup (`android:allowBackup="false"`):** Android cloud/Auto Backup is explicitly disabled so your saved destinations and schedules do not leave your device via OS backups.
 - **No Accounts, No Analytics, No Ads:** Wake Me at requires no sign-in or account, contains zero analytics or crash-tracking SDKs, and displays zero advertisements.
 
@@ -48,7 +48,7 @@ Wake Me at makes external HTTPS requests **only** for interactive map rendering 
 - `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`: Keep active alarm monitoring reliable with an ongoing user-visible notification.
 - `POST_NOTIFICATIONS`: Show ongoing monitoring status, approaching-alarm alerts, and snooze/schedule notifications.
 - `USE_FULL_SCREEN_INTENT`: Present the unmistakable full-screen wake-up alarm screen (`AlarmActivity`) over the lock screen when a destination alarm rings.
-- `USE_EXACT_ALARM` (Android 13+) and `SCHEDULE_EXACT_ALARM` (`maxSdkVersion="32"`): Wake the device at exact commute window start/end boundaries.
+- `USE_EXACT_ALARM` (Android 13+) and `SCHEDULE_EXACT_ALARM` (`maxSdkVersion="32"`): Wake the device at exact commute window start/end boundaries and 2-minute snooze deadlines.
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`: Re-arm active schedules after reboot/timezone changes and vibrate/wake reliably when an alarm triggers.
 - `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` (merged transitively by MapLibre): Load online map tiles and perform user-initiated place searches.
 

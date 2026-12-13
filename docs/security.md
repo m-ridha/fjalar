@@ -92,8 +92,12 @@ local model of modern and legacy runner-command parsing. It covers
 multiline/CR payloads, masks, annotations, nested stop commands, shell
 metacharacters, token freshness, and resumption of later diagnostics.
 `scripts/test_android_alarm_security.py` asserts manifest keyguard/task
-isolation attributes, `FLAG_SECURE`, non-exported status, and `finishAndRemoveTask()`
-lifecycle guards (`test_locked_device_window_flags_and_lifecycle_on_dismiss`).
+isolation attributes, Play Store manifest hardening
+(`test_manifest_play_store_hardening`: `android:allowBackup="false"`,
+`USE_EXACT_ALARM`, and `SCHEDULE_EXACT_ALARM` capped at `android:maxSdkVersion="32"`),
+`FLAG_SECURE`, non-exported status, `finishAndRemoveTask()` lifecycle guards
+(`test_locked_device_window_flags_and_lifecycle_on_dismiss`), and `BackHandler`
+guarding while ringing (`test_alarm_activity_guards_back_press_while_ringing`).
 Both are contract-level verification rather than execution on a hosted GitHub
 runner or physical locked device.
 
@@ -114,5 +118,5 @@ runner or physical locked device.
   - `Recents` kept keyguard locked/occluded; rotation (`ROTATION_90` → `ROTATION_0`) kept `AlarmActivity` over keyguard.
   - `Snooze (+2 min)` scheduled exact `RTC_WAKEUP` (`window=0`) in `AlarmManager`; re-locking with PIN `1234` and waiting 2 minutes automatically re-launched `AlarmActivity` (`t42`, `FLAG_SECURE`) over the locked keyguard; single-tap on the Slide-to-Stop thumb did not dismiss. Temporary PIN was cleared afterward.
   - Pressing system `Back` while ringing exposed an accidental exit bug (`BackHandler` was previously gated only on `state.isOperationPending`), which is now guarded in `AlarmActivity.kt` (`state.isLoading || state.alarm != null || state.isOperationPending`) and asserted in `scripts/test_android_alarm_security.py`.
-- **Contract-level regression checks (`scripts/test_android_alarm_security.py`):** Asserts manifest keyguard/task isolation attributes, `FLAG_SECURE`, non-exported status, `finishAndRemoveTask()` lifecycle guards, and `BackHandler` guarding while ringing; `AlarmStateTransitionTest.kt` covers pure domain ringing, snooze, and dismiss transitions without lock state.
+- **Contract-level regression checks (`scripts/test_android_alarm_security.py`):** Asserts manifest keyguard/task isolation attributes, Play Store manifest hardening (`test_manifest_play_store_hardening`), `FLAG_SECURE`, non-exported status, `finishAndRemoveTask()` lifecycle guards, and `BackHandler` guarding while ringing (`test_alarm_activity_guards_back_press_while_ringing`); `AlarmStateTransitionTest.kt` covers pure domain ringing, snooze, and dismiss transitions without lock state.
 - **Still unverified:** Completing the locked-screen Slide-to-Stop swipe gesture on Android, physical TalkBack speech audio, foldable postures, map-bearing rotation, and older Android APIs (API 26–33).

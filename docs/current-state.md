@@ -1,7 +1,6 @@
 # Current project state
 
-Source audit: 2026-11-29, based on main through PR #82, commit
-`c6ca8ec`. This records implemented behavior across Phases 1 through 10 and post-v0.3.0
+Source audit: 2026-12-13, based on main through PR #84, commit `7741552` (latest published release `v0.5.3`, PR #83, commit `4f0ab58`). This records implemented behavior across Phases 1 through 10 and post-v0.3.0
 wiring, security, editor UX, app icon updates, Android map cartography, native splash
 gating, worldwide online place search (unified `Rail / MRT` / `Kereta / MRT` and
 `Bus Stop` / `Halte Bus` filtering, smooth debounced search transitions, and live-filtered
@@ -412,16 +411,20 @@ classes stay constructor-injected. Persistence is JSON in platform key-value
 storage. See [Dependency injection](dependency-injection.md).
 
 For published releases with valid version tags, the `android` job builds a
-signed `arm64-v8a` APK (with R8 shrinking guided by `androidApp/res/raw/keep.xml`,
-16 KB page-aligned `libmaplibre.so`, and `DebugProbesKt.bin` plus unused `META-INF`
-metadata excluded in `androidApp/module.yaml`) and the `verify` job runs multiplatform
-verification (`./kotlin test`, `./kotlin check`) plus unsigned physical-device iOS packaging
+signed `arm64-v8a` APK and signed `arm64-v8a` AAB (`./kotlin package -m androidApp -p android -v release -f aab`
++ `jarsigner`, with R8 shrinking guided by `androidApp/res/raw/keep.xml`,
+16 KB page-aligned `libmaplibre.so`, `DebugProbesKt.bin` plus unused `META-INF`
+metadata excluded in `androidApp/module.yaml`, and R8 `mapping.txt` retained as
+`fjalar-<tag>-android-mapping.txt` in the `release-android` workflow artifact)
+and the `verify` job runs multiplatform verification (`./kotlin test`, `./kotlin check`)
+plus unsigned physical-device iOS packaging
 (`scripts/build_release_ios.sh`, compiling `iosArm64` with `-Xbinary=smallBinary=true` in
 `iosApp/module.yaml`, Release `GCC_OPTIMIZATION_LEVEL = s` / `SWIFT_OPTIMIZATION_LEVEL = "-Osize"`,
 stripping Mach-O symbols with `xcrun strip -rSTx`, pruning empty `compose-resources`
 stubs from both `.xcarchive` and `.ipa`, excluding `ViewController.kt` from app bundle
 resources, and disabling Release SwiftUI previews). After both jobs pass, the `publish` job verifies
-and attaches the signed Android APK (`fjalar-<tag>-android.apk`), `SHA256SUMS.txt`,
+and attaches the signed Android APK (`fjalar-<tag>-android.apk`), signed Android AAB
+(`fjalar-<tag>-android.aab`), combined `SHA256SUMS.txt` (covering APK + AAB),
 unsigned iOS IPA (`fjalar-<tag>-ios-unsigned.ipa`), and `SHA256SUMS-ios.txt` via
 `scripts/upload_release_assets.py`. Signed App Store / TestFlight distribution is not
 yet wired. The Xcode project bundle identifier is aligned to canonical

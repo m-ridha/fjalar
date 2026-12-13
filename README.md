@@ -14,8 +14,8 @@
   <a href="#features">Features</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#prerequisites">Prerequisites</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#safety-invariants">Safety Invariants</a> •
+  <a href="#quick-start--commands">Quick Start</a> •
+  <a href="#safety-invariants-hard-non-negotiables">Safety Invariants</a> •
   <a href="AGENTS.md">Agent Guide</a>
 </p>
 
@@ -38,7 +38,7 @@ Contributor and agent development guidelines, architecture contracts, UI design 
 - **iPhone-Inspired Liquid Glass UI:** Translucent tinted surfaces with specular borders floating over full-bleed maps, with instant **Light (`Daylight Glass`)** and **Dark (`Nocturnal Obsidian Glass`)** mode switching.
 - **Accessibility & Dynamic Reduce Transparency:** Translucent glass surfaces automatically adapt when OS reduce-transparency / high-contrast settings are enabled (observed via Android `Settings.Secure` / API 36+ `AccessibilityManager` and iOS `UIAccessibility`), switching to 92% opaque tinted surfaces (`#F4F3F8` Light / `#191B22` Dark) with 1.5 dp rim borders and >= 15:1 WCAG AAA primary-text contrast.
 - **Native Circular Geofencing & Distance-Tiered Polling:** `AlarmService` reconciles up to 20 armed alarm regions through `GeofencePort` (`IosRegionGeofenceAdapter` via CoreLocation `CLCircularRegion` and `AndroidGeofenceAdapter`, whose default engine reports `isAvailable() == false` so Android stays on distance-tiered `LocationManager` polling) and handles `HandleGeofenceTransitionPort` events to escalate tracking to `TrackingTier.APPROACH` without bypassing GPS accuracy or exit-guard checks.
-- **Automated Multiplatform Release Packaging (v0.5.3):** Reproducible CI scripts build and verify signed Android APKs (`scripts/build_release_android.sh`) and unsigned physical-device iOS `.xcarchive` / `.ipa` bundles (`scripts/build_release_ios.sh`) with SHA-256 checksums, attaching APK, unsigned IPA, and both checksum files to published GitHub Releases (`scripts/upload_release_assets.py`).
+- **Automated Multiplatform Release Packaging (v0.5.3):** Reproducible CI scripts build and verify signed `arm64-v8a` Android APKs and signed Android App Bundles (`.aab`, plus R8 `mapping.txt` retained in the `release-android` workflow artifact) (`scripts/build_release_android.sh`) and unsigned physical-device iOS `.xcarchive` / `.ipa` bundles (`scripts/build_release_ios.sh`) with SHA-256 checksums, attaching APK, AAB, `SHA256SUMS.txt`, unsigned IPA, and `SHA256SUMS-ios.txt` to published GitHub Releases (`scripts/upload_release_assets.py`).
 - **Bilingual Localization (`English` & `Bahasa Indonesia`):** Shared UI and app-owned notification text use the saved app language, with `Mo–Su` and `Sn–Mg` day chips. Launcher names (*"Wake Me at"* / *"Bangunkan Saya di"*) and platform permission prompts use system localization.
 - **Sleepy-Eyes Dismissal Safety:** Android presents a restricted `AlarmActivity` (`FLAG_SECURE`, separate non-exported task) over the keyguard with high-contrast pulsing alerts and a tactile **Slide to Stop Alarm** (`Geser untuk mematikan alarm`) track, preventing accidental pocket touches or sleepy dismissals.
 - **Automated App Icon Pipeline:** Single reproducible command (`python3 scripts/generate_app_icons.py`) exports all Android adaptive densities (strictly preserving the 66 dp safe circle), Material You monochrome layer, Google Play 512×512 master, and iOS 18 Asset Catalog (`AppIcon.appiconset` with Light, Dark, and Tinted appearances).
@@ -117,6 +117,7 @@ flowchart TD
 ```sh
 fjalar/
 ├── .github/                     # PR template & CI workflows (pr-check, release-assets, codeql)
+├── docs/                        # Project state, DI, security, releasing, privacy policy, and Play declarations
 ├── androidApp/                  # Android application shell (Amper module)
 │   ├── src/                     # MainActivity, AlarmActivity, RestrictedAlarmViewModel, FjalarApplication, StartupTheme,
 │   │                            # FjalarLocationService, receivers, FoldAwareControls, FoldControlInsets, LocationPermissions, di/, AndroidManifest.xml
@@ -148,10 +149,10 @@ fjalar/
 │   ├── generate_alarm_sound.py  # Generates bundled 22.05 kHz mono alarm.wav across assets, Android raw, and iOS bundle
 │   ├── test_generated_icons.py  # Unit tests for icon dimensions, bit depths, and safe-zone constraints
 │   ├── test_generated_splash_assets.py # Unit tests for launch artwork safe circle, backgrounds, and wiring
-│   ├── build_release_android.sh # Builds, aligns, signs, and verifies the release APK
+│   ├── build_release_android.sh # Builds, aligns, signs, and verifies release APK & AAB (+ R8 mapping.txt)
 │   ├── build_release_ios.sh     # Builds and packages iosArm64 .xcarchive, unsigned .ipa, and SHA256SUMS-ios.txt
 │   ├── release_metadata.py      # Validates release tags and derives app versions
-│   ├── upload_release_assets.py # Uploads missing APK/IPA/checksum assets after SHA-256 verification
+│   ├── upload_release_assets.py # Uploads missing APK/AAB/IPA/checksum assets after SHA-256 verification
 │   └── test_*.py                # Release, audio, security, catalog, and workflow regression tests (plus test_control_safe_area.swift)
 ├── assets/                      # Approved brand assets
 │   ├── audio/                   # Master alarm.wav waveform
@@ -227,6 +228,8 @@ For dependency registration and platform initialization, see [Dependency injecti
 
 For version-tagged GitHub Releases, see the [release assets guide](docs/releasing.md)
 for Android signing secrets, publication steps, and the current iOS signing limitation.
+
+For store compliance and user disclosures, see the [Privacy Policy](docs/privacy-policy.md) and [Google Play declarations guide](docs/google-play-declarations.md).
 
 ---
 
