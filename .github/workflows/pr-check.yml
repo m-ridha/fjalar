@@ -29,7 +29,7 @@ jobs:
     # Avoid running expensive macOS runners on draft pull requests until marked ready for review
     if: github.event.pull_request.draft == false || github.event_name != 'pull_request'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # Kotlin/Native 2.4.20 uses Apple platform libraries from the Xcode 26.4 SDK.
       DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
@@ -81,6 +81,7 @@ jobs:
           key: ${{ runner.os }}-xcode26.4-kotlin-${{ hashFiles('**/module.yaml', 'libs.versions.toml', 'kotlin') }}
           restore-keys: |
             ${{ runner.os }}-xcode26.4-kotlin-
+          save-always: true
 
       - name: Grant execute permission for Kotlin CLI runner
         run: chmod +x ./kotlin
