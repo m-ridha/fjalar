@@ -103,4 +103,36 @@ class FjalarAppUiLogicTest {
             ),
         )
     }
+
+    @Test
+    fun isMapScreenVisible_returnsFalseWhenObscuredByFullScreenModal() {
+        assertTrue(
+            isMapScreenVisible(
+                currentRoute = "com.muhammadridha.fjalar.ui.navigation.MapRoute",
+                isMapPickerRoute = false,
+                isMapObscured = false,
+            ),
+        )
+        assertFalse(
+            isMapScreenVisible(
+                currentRoute = "com.muhammadridha.fjalar.ui.navigation.MapRoute",
+                isMapPickerRoute = false,
+                isMapObscured = true,
+            ),
+        )
+        assertFalse(
+            isMapScreenVisible(
+                currentRoute = "com.muhammadridha.fjalar.ui.navigation.ConfigureRoute",
+                isMapPickerRoute = true,
+                isMapObscured = true,
+            ),
+        )
+        assertFalse(
+            isMapScreenVisible(
+                currentRoute = null,
+                isMapPickerRoute = false,
+                isMapObscured = true,
+            ),
+        )
+    }
 }

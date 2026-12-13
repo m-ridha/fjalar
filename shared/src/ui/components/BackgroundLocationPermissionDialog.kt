@@ -25,11 +25,18 @@ internal fun PrivacyPolicyLink(
     locale: AppLocale,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+    onOpenPrivacyPolicy: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     val colors = LiquidGlassTheme.colors
     TextButton(
-        onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
+        onClick = {
+            if (onOpenPrivacyPolicy != null) {
+                onOpenPrivacyPolicy()
+            } else {
+                runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) }
+            }
+        },
         modifier = modifier.heightIn(min = 48.dp),
         contentPadding = contentPadding,
     ) {
@@ -48,6 +55,7 @@ fun BackgroundLocationPermissionDialog(
     settingsOptionLabel: String?,
     onGrant: () -> Unit,
     onDismiss: () -> Unit,
+    onOpenPrivacyPolicy: (() -> Unit)? = null,
 ) {
     val locale = LiquidGlassTheme.locale
     val colors = LiquidGlassTheme.colors
@@ -73,6 +81,7 @@ fun BackgroundLocationPermissionDialog(
                 PrivacyPolicyLink(
                     locale = locale,
                     contentPadding = PaddingValues(horizontal = 0.dp, vertical = 12.dp),
+                    onOpenPrivacyPolicy = onOpenPrivacyPolicy,
                 )
             }
         },

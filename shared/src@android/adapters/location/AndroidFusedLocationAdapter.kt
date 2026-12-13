@@ -7,6 +7,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import android.content.Context
@@ -121,7 +122,14 @@ class AndroidFusedLocationAdapter(
         stream.publish(LocationFix(coordinates, horizontalAccuracyMeters, observedAt, observation))
         val generation = stream.currentGeneration()
         adapterScope.launch {
-            if (stream.isCurrent(generation)) forwardLocationUpdate(coordinates, horizontalAccuracyMeters)
+            if (!stream.isCurrent(generation)) return@launch
+            try {
+                forwardLocationUpdate(coordinates, horizontalAccuracyMeters)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Throwable) {
+                // Isolate native callback and teardown-time resolution errors from adapterScope.
+            }
         }
     }
 

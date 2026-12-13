@@ -14,7 +14,7 @@ Copy-paste-ready answers for Google Play Console Workstream 3 forms, aligned wit
 
 - **Does your app collect or share any of the required user data types?** **Yes** (location is accessed on-device for core alarm functionality, and user-initiated place search sends the typed query + coarse map center to OSM Photon).
 - **Is all of the user data collected by your app encrypted in transit?** **Yes** (all outbound map tile and place search requests use HTTPS).
-- **Do you provide a way for users to request that their data is deleted?** **No** (not applicable — no user accounts or off-device user data storage; users delete all data locally via in-app alarm deletion, clearing app storage, or uninstalling, and `android:allowBackup="false"` is set).
+- **Do you provide a way for users to request that their data is deleted?** **No** (not applicable — no user accounts or off-device user data storage; users delete all data locally via in-app alarm deletion, clearing app storage, or uninstalling, and both `android:allowBackup="false"` and `dataExtractionRules`/`fullBackupContent` excluding `sharedpref` are set).
 
 ### Data Types Table
 
@@ -31,7 +31,7 @@ Copy-paste-ready answers for Google Play Console Workstream 3 forms, aligned wit
 ## 3. Sensitive Permission Declarations
 
 ### A. `ACCESS_BACKGROUND_LOCATION`
-- **Core functionality requiring background location:** Destination-based wake-up alarms for commuters and travelers. Users arm an alarm for a target stop or address (with a configurable 50 m – 3 km trigger radius) and put their phone away or lock the screen while traveling. The app must evaluate GPS distance in the background even when closed or not in use so it can ring before the user misses their stop.
+- **Core functionality requiring background location:** Destination-based wake-up alarms for commuters and travelers. Users arm an alarm for a target stop or address (with a configurable 50 m – 3 km trigger radius in the editor; existing saved alarms support up to the 10 km domain maximum) and put their phone away or lock the screen while traveling. The app must evaluate GPS distance in the background even when closed or not in use so it can ring before the user misses their stop.
 - **Why foreground-only location is insufficient:** Commuters lock their phones or switch to other apps during transit. Without background location monitoring while an alarm is armed, the alarm would never trigger when approaching the destination.
 - **Privacy & battery guardrails:** Background polling runs **only** while at least one alarm is armed (or within its active schedule window) and stops immediately upon dismissal or disarming. All distance math runs locally on-device.
 

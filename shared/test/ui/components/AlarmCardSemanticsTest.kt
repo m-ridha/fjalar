@@ -130,7 +130,7 @@ class AlarmCardSemanticsTest {
             state = AlarmState.ARMED_MONITORING,
         )
         assertEquals(
-            "Kantor, Jl. Sudirman No. 1, 08:00 – 09:00 • Sn–Jm, Radius pemantauan: 500m, Suara + getaran, Pemantauan komuter aktif",
+            "Kantor, Jl. Sudirman No. 1, 08:00 – 09:00 • Sn–Jm, Radius pemantauan: 500m, Suara + getaran, Pemantauan perjalanan aktif",
             alarmCardSemanticDescription(scheduledAlarm, AppLocale.ID),
         )
 
@@ -157,7 +157,7 @@ class AlarmCardSemanticsTest {
             state = AlarmState.ARMED_MONITORING,
         )
         assertEquals(
-            "Stasiun, Sekali jalan • radius 1,2 km, Radius pemantauan: 1,2 km, Suara, Pemantauan komuter aktif",
+            "Stasiun, Sekali jalan • radius 1,2 km, Radius pemantauan: 1,2 km, Suara, Pemantauan perjalanan aktif",
             alarmCardSemanticDescription(oneTimeAlarm, AppLocale.ID),
         )
     }

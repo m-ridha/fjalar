@@ -60,6 +60,7 @@ import com.muhammadridha.fjalar.domain.model.ThemeMode
 import com.muhammadridha.fjalar.domain.model.TriggerRadius
 import com.muhammadridha.fjalar.ui.components.ArmedStatusPill
 import com.muhammadridha.fjalar.ui.components.FloatingHudBar
+import com.muhammadridha.fjalar.ui.components.FullScreenIntentBanner
 import com.muhammadridha.fjalar.ui.components.LocationPermissionBanner
 import com.muhammadridha.fjalar.ui.components.PlatformMapView
 import com.muhammadridha.fjalar.ui.components.RingingAlertOverlay
@@ -70,12 +71,14 @@ import com.muhammadridha.fjalar.ui.navigation.ConfigureRoute
 import com.muhammadridha.fjalar.ui.navigation.FrostedBottomNavigationBar
 import com.muhammadridha.fjalar.ui.navigation.MapPickerRoute
 import com.muhammadridha.fjalar.ui.navigation.MapRoute
+import com.muhammadridha.fjalar.ui.navigation.PrivacyPolicyRoute
 import com.muhammadridha.fjalar.ui.navigation.isBottomBarVisible
 import com.muhammadridha.fjalar.ui.navigation.mapPickerDestination
 import com.muhammadridha.fjalar.ui.screens.AlarmsScreen
 import com.muhammadridha.fjalar.ui.screens.ConfigureAlarmDraft
 import com.muhammadridha.fjalar.ui.screens.ConfigureAlarmScreen
 import com.muhammadridha.fjalar.ui.screens.MapPickerScreen
+import com.muhammadridha.fjalar.ui.screens.PrivacyPolicyScreen
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import com.muhammadridha.fjalar.ui.theme.LiquidGlassTheme
@@ -100,19 +103,27 @@ fun FjalarApp(
     reducedTransparency: Boolean = isReduceTransparencyActive(),
     suppressPermissionBanner: Boolean = false,
     onRequestPermission: (() -> Unit)? = null,
+    showFullScreenIntentBanner: Boolean = false,
+    onOpenFullScreenIntentSettings: (() -> Unit)? = null,
+    onDismissFullScreenIntentBanner: (() -> Unit)? = null,
+    isMapObscured: Boolean = false,
     navController: NavHostController = rememberNavController(),
 ) {
     var dockHeight by remember { mutableStateOf(100.dp) }
     val uiState by viewModel.uiState.collectAsState()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val isMapPickerRoute = navBackStackEntry?.destination?.hasRoute<MapPickerRoute>() == true
     val editorSnackbarHostState = remember { SnackbarHostState() }
     val editorNoticeScope = rememberCoroutineScope()
     var lastQueuedEditorNoticeId by remember(viewModel) { mutableStateOf(0L) }
-    androidx.compose.runtime.DisposableEffect(currentRoute, viewModel) {
+    androidx.compose.runtime.DisposableEffect(currentRoute, isMapPickerRoute, isMapObscured, viewModel) {
         viewModel.onMapVisibilityChanged(
-            currentRoute == null || com.muhammadridha.fjalar.ui.navigation.isMapRoute(currentRoute) ||
-                navBackStackEntry?.destination?.hasRoute<MapPickerRoute>() == true,
+            isMapScreenVisible(
+                currentRoute = currentRoute,
+                isMapPickerRoute = isMapPickerRoute,
+                isMapObscured = isMapObscured,
+            ),
         )
         onDispose { viewModel.onMapVisibilityChanged(false) }
     }
@@ -140,7 +151,6 @@ fun FjalarApp(
 
         var permissionBannerDismissed by rememberSaveable { mutableStateOf(false) }
 
-        val isMapPickerRoute = navBackStackEntry?.destination?.hasRoute<MapPickerRoute>() == true
         LaunchedEffect(isMapPickerRoute) {
             if (isMapPickerRoute) {
                 editorSnackbarHostState.currentSnackbarData?.dismiss()
@@ -264,6 +274,19 @@ fun FjalarApp(
                                             .padding(horizontal = 16.dp),
                                     )
                                 }
+
+                                if (showFullScreenIntentBanner && onOpenFullScreenIntentSettings != null) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    FullScreenIntentBanner(
+                                        onOpenSettings = onOpenFullScreenIntentSettings,
+                                        onDismiss = { onDismissFullScreenIntentBanner?.invoke() },
+                                        locale = uiState.appLocale,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .then(WindowInsetsLayoutHelper.horizontalSafeDrawingPaddingModifier())
+                                            .padding(horizontal = 16.dp),
+                                    )
+                                }
                             }
                         }
 
@@ -310,6 +333,14 @@ fun FjalarApp(
                             navController.navigate(ConfigureRoute(alarmId))
                         },
                         locale = uiState.appLocale,
+                        onOpenPrivacyPolicy = {
+                            navController.navigate(PrivacyPolicyRoute) {
+                                launchSingleTop = true
+                            }
+                        },
+                        showFullScreenIntentBanner = showFullScreenIntentBanner,
+                        onOpenFullScreenIntentSettings = onOpenFullScreenIntentSettings,
+                        onDismissFullScreenIntentBanner = onDismissFullScreenIntentBanner,
                     )
                 }
 
@@ -506,6 +537,15 @@ fun FjalarApp(
                         locale = uiState.appLocale,
                     )
                 }
+
+                // Screen 5: Bilingual In-App Privacy Policy
+                composable<PrivacyPolicyRoute> {
+                    PrivacyPolicyScreen(
+                        locale = uiState.appLocale,
+                        onSelectLocale = viewModel::onSelectLocale,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
             }
 
             val showBottomBar = uiState.isInitialViewportReady &&
@@ -653,6 +693,16 @@ internal fun shouldDisplayEditorNotice(
     if (notice == null || isMapPickerRoute) return false
     return notice == AlarmEditorNotice.UPDATE_FAILED || isBottomBarVisible || hasActiveDraft
 }
+
+internal fun isMapScreenVisible(
+    currentRoute: String?,
+    isMapPickerRoute: Boolean,
+    isMapObscured: Boolean,
+): Boolean = !isMapObscured && (
+    currentRoute == null ||
+        com.muhammadridha.fjalar.ui.navigation.isMapRoute(currentRoute) ||
+        isMapPickerRoute
+    )
 
 internal fun shouldShowLocationPermissionBanner(
     hasLocationPermission: Boolean,

@@ -242,7 +242,7 @@ open class DefaultAndroidRingerPlatformGateway(
                 }
                 hasFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
                 if (!hasFocus) {
-                    Log.w(TAG, "Alarm audio focus denied; haptics and alert remain available")
+                    Log.e(TAG, "Alarm audio focus denied; haptics and alert remain available")
                     abandonFocus()
                     return
                 }

@@ -29,7 +29,7 @@ jobs:
     # Avoid running expensive macOS runners on draft pull requests until marked ready for review
     if: github.event.pull_request.draft == false || github.event_name != 'pull_request'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # Kotlin/Native 2.4.20 uses Apple platform libraries from the Xcode 26.4 SDK.
       DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
@@ -71,8 +71,9 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
 
-      - name: Cache Kotlin Toolchain, Konan & Dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore Kotlin Toolchain, Konan & Dependencies Cache
+        id: kotlin-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.konan
@@ -102,7 +103,9 @@ jobs:
       - name: Verify String Catalogs, Icons & Audio Assets
         run: |
           python3 scripts/test_string_catalogs.py
-          python3 scripts/test_generated_icons.py
+          python3 -m venv "$RUNNER_TEMP/icon-test-venv"
+          "$RUNNER_TEMP/icon-test-venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/icon-test-venv/bin/python" scripts/test_generated_icons.py
           python3 scripts/test_generated_audio.py
 
       - name: Run Multiplatform Checks (./kotlin check)
@@ -117,3 +120,13 @@ jobs:
             build/reports/
             build/logs/
           retention-days: 7
+
+      - name: Save Kotlin Toolchain, Konan & Dependencies Cache
+        if: (success() || failure()) && steps.kotlin-cache.outputs.cache-hit != 'true' && steps.kotlin-cache.outputs.cache-primary-key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.konan
+            ~/Library/Caches/JetBrains/Kotlin/cli
+            ~/.m2/repository
+          key: ${{ steps.kotlin-cache.outputs.cache-primary-key }}

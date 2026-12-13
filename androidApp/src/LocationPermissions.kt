@@ -1,7 +1,10 @@
 package com.muhammadridha.fjalar
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 
 internal enum class LocationPermissionStep {
     FOREGROUND,
@@ -46,3 +49,18 @@ internal fun shouldSuppressAndroidPermissionBanner(
     showBackgroundRationale: Boolean,
     isPermissionPromptInFlight: Boolean,
 ): Boolean = showBackgroundRationale || isPermissionPromptInFlight
+
+internal fun shouldPromptForFullScreenIntent(
+    apiLevel: Int,
+    canUseFullScreenIntent: Boolean,
+    hasEnabledAlarm: Boolean,
+    bannerDismissed: Boolean,
+): Boolean = apiLevel >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+    !canUseFullScreenIntent &&
+    hasEnabledAlarm &&
+    !bannerDismissed
+
+internal fun fullScreenIntentSettingsIntent(packageName: String): Intent = Intent(
+    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+    Uri.fromParts("package", packageName, null),
+)

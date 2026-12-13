@@ -45,35 +45,35 @@ class MapNavigationSemanticsTest {
     @Test
     fun compassSemanticDescription_resolvesAllEightDirectionsIndonesian() {
         assertEquals(
-            "Kompas mengarah 0 derajat utara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 0 derajat utara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(0.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 45 derajat timur laut, ketuk untuk atur ulang utara",
+            "Kompas mengarah 45 derajat timur laut, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(45.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 90 derajat timur, ketuk untuk atur ulang utara",
+            "Kompas mengarah 90 derajat timur, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(90.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 135 derajat tenggara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 135 derajat tenggara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(135.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 180 derajat selatan, ketuk untuk atur ulang utara",
+            "Kompas mengarah 180 derajat selatan, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(180.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 225 derajat barat daya, ketuk untuk atur ulang utara",
+            "Kompas mengarah 225 derajat barat daya, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(225.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 270 derajat barat, ketuk untuk atur ulang utara",
+            "Kompas mengarah 270 derajat barat, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(270.0, AppLocale.ID),
         )
         assertEquals(
-            "Kompas mengarah 315 derajat barat laut, ketuk untuk atur ulang utara",
+            "Kompas mengarah 315 derajat barat laut, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(315.0, AppLocale.ID),
         )
     }
@@ -86,7 +86,7 @@ class MapNavigationSemanticsTest {
             compassSemanticDescription(-45.0, AppLocale.EN),
         )
         assertEquals(
-            "Kompas mengarah 315 derajat barat laut, ketuk untuk atur ulang utara",
+            "Kompas mengarah 315 derajat barat laut, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(-45.0, AppLocale.ID),
         )
 
@@ -96,7 +96,7 @@ class MapNavigationSemanticsTest {
             compassSemanticDescription(359.8, AppLocale.EN),
         )
         assertEquals(
-            "Kompas mengarah 0 derajat utara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 0 derajat utara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(359.8, AppLocale.ID),
         )
 
@@ -106,7 +106,7 @@ class MapNavigationSemanticsTest {
             compassSemanticDescription(720.0, AppLocale.EN),
         )
         assertEquals(
-            "Kompas mengarah 0 derajat utara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 0 derajat utara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(720.0, AppLocale.ID),
         )
     }
@@ -118,7 +118,7 @@ class MapNavigationSemanticsTest {
             compassSemanticDescription(Double.NaN, AppLocale.EN),
         )
         assertEquals(
-            "Kompas mengarah 0 derajat utara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 0 derajat utara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(Double.NaN, AppLocale.ID),
         )
 
@@ -127,7 +127,7 @@ class MapNavigationSemanticsTest {
             compassSemanticDescription(Double.POSITIVE_INFINITY, AppLocale.EN),
         )
         assertEquals(
-            "Kompas mengarah 0 derajat utara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 0 derajat utara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(Double.POSITIVE_INFINITY, AppLocale.ID),
         )
 
@@ -136,7 +136,7 @@ class MapNavigationSemanticsTest {
             compassSemanticDescription(Double.NEGATIVE_INFINITY, AppLocale.EN),
         )
         assertEquals(
-            "Kompas mengarah 0 derajat utara, ketuk untuk atur ulang utara",
+            "Kompas mengarah 0 derajat utara, ketuk untuk mengatur ulang ke utara",
             compassSemanticDescription(Double.NEGATIVE_INFINITY, AppLocale.ID),
         )
     }
@@ -148,7 +148,7 @@ class MapNavigationSemanticsTest {
             armedStatusPillStateDescription(AppLocale.EN),
         )
         assertEquals(
-            "Pemantauan komuter aktif",
+            "Pemantauan perjalanan aktif",
             armedStatusPillStateDescription(AppLocale.ID),
         )
     }

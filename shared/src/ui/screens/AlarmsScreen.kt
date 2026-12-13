@@ -43,6 +43,7 @@ import com.muhammadridha.fjalar.domain.model.LocationAlarm
 import com.muhammadridha.fjalar.ui.WindowInsetsLayoutHelper
 import com.muhammadridha.fjalar.ui.components.AlarmCard
 import com.muhammadridha.fjalar.ui.components.DeleteAlarmConfirmationDialog
+import com.muhammadridha.fjalar.ui.components.FullScreenIntentBanner
 import com.muhammadridha.fjalar.ui.components.PrivacyPolicyLink
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
@@ -70,6 +71,10 @@ fun AlarmsScreen(
     locale: AppLocale = LiquidGlassTheme.locale,
     hasOperationFailure: Boolean = false,
     bottomDockClearance: Dp = 100.dp,
+    onOpenPrivacyPolicy: (() -> Unit)? = null,
+    showFullScreenIntentBanner: Boolean = false,
+    onOpenFullScreenIntentSettings: (() -> Unit)? = null,
+    onDismissFullScreenIntentBanner: (() -> Unit)? = null,
 ) {
     val colors = LiquidGlassTheme.colors
     var alarmToDelete by remember { mutableStateOf<LocationAlarm?>(null) }
@@ -136,6 +141,18 @@ fun AlarmsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        if (showFullScreenIntentBanner && onOpenFullScreenIntentSettings != null) {
+            FullScreenIntentBanner(
+                onOpenSettings = onOpenFullScreenIntentSettings,
+                onDismiss = { onDismissFullScreenIntentBanner?.invoke() },
+                locale = locale,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 8.dp),
+            )
+        }
+
         if (alarms.isEmpty()) {
             // Empty State View
             Box(
@@ -199,7 +216,10 @@ fun AlarmsScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    PrivacyPolicyLink(locale = locale)
+                    PrivacyPolicyLink(
+                        locale = locale,
+                        onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+                    )
                 }
             }
         } else {
@@ -232,7 +252,10 @@ fun AlarmsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        PrivacyPolicyLink(locale = locale)
+                        PrivacyPolicyLink(
+                            locale = locale,
+                            onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+                        )
                     }
                 }
             }

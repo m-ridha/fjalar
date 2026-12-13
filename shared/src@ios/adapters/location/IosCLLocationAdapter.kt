@@ -8,6 +8,7 @@ import com.muhammadridha.fjalar.domain.ports.inbound.HandleLocationUpdatePort
 import com.muhammadridha.fjalar.domain.ports.outbound.LocationTrackerPort
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.*
 import platform.CoreLocation.*
 import platform.Foundation.*
@@ -45,7 +46,14 @@ class IosCLLocationAdapter(
                 stream.publish(fix)
                 val generation = stream.currentGeneration()
                 adapterScope.launch {
-                    if (stream.isCurrent(generation)) forwardLocationUpdate(fix.coordinates, fix.horizontalAccuracyMeters)
+                    if (!stream.isCurrent(generation)) return@launch
+                    try {
+                        forwardLocationUpdate(fix.coordinates, fix.horizontalAccuracyMeters)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (_: Throwable) {
+                        // Isolate native callback and teardown-time resolution errors from adapterScope.
+                    }
                 }
             },
             stream::reportAvailability,

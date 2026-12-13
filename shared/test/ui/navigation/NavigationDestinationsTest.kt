@@ -58,6 +58,17 @@ class NavigationDestinationsTest {
         val alarmsJson = json.encodeToString(AlarmsRoute)
         val decodedAlarms = json.decodeFromString<AlarmsRoute>(alarmsJson)
         assertEquals(AlarmsRoute, decodedAlarms)
+
+        val privacyJson = json.encodeToString(PrivacyPolicyRoute)
+        val decodedPrivacy = json.decodeFromString<PrivacyPolicyRoute>(privacyJson)
+        assertEquals(PrivacyPolicyRoute, decodedPrivacy)
+    }
+
+    @Test
+    fun bottomBarIsHiddenOnPrivacyPolicyRoute() {
+        assertFalse(isBottomBarVisible(PrivacyPolicyRoute))
+        assertFalse(isBottomBarVisible(PrivacyPolicyRoute::class))
+        assertFalse(isBottomBarVisible("com.muhammadridha.fjalar.ui.navigation.PrivacyPolicyRoute"))
     }
 
     @Test
