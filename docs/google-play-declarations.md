@@ -48,13 +48,13 @@ Copy-paste-ready answers for Google Play Console Workstream 3 forms, aligned wit
 
 ## 4. Screen-Recording Demo Video Shot List (for Play Console Review)
 
-Record a single continuous ~45–60 second screen recording on an Android device/emulator (using Android Studio Logcat/Screen Record or `adb shell screenrecord`):
+Record a single continuous ~45–60 second screen recording on an **Android 10 (API 29) or later** device/emulator (Android 9 and lower skip the separate background-location disclosure; use Android Studio Logcat/Screen Record or `adb shell screenrecord`):
 
 1. **Prominent Disclosure & Background Location (`ACCESS_BACKGROUND_LOCATION` + `FOREGROUND_SERVICE_LOCATION`):**
-   - Open **Wake Me at** → tap **+ Add Alarm** (or **Map** → tap a destination) → configure radius & tap **Save**.
-   - Show the **Allow Background Location for Wake-Up Alarms** prominent disclosure dialog (clearly showing the mandatory disclosure text and **Privacy Policy** link).
-   - Tap **Grant Permission** → grant **Allow all the time** in Android system settings.
-   - Return to the app, arm the alarm, and pull down the notification shade to show the active `FjalarLocationService` foreground notification with live distance and **Skip Today** / **Stop Monitoring** actions.
+   - Open **Wake Me at** and grant foreground location permission on launch (or tap **Grant Permission** on `LocationPermissionBanner` on the Map screen) to trigger the **Allow Background Location for Wake-Up Alarms** prominent disclosure dialog (clearly showing the mandatory disclosure text and **Privacy Policy** link).
+   - Tap **Continue** (Android 11+, when `settingsOptionLabel` is provided; Android 10 displays **Grant Permission**) → grant **Allow all the time** in Android system settings.
+   - Return to the app, tap the bottom bar's **`+`** (`Add Alarm`) button (or open the **Alarms** tab → **`+ Add Alarm`** / **`+ New`**), tap **`Choose destination`** on **Configure Alarm** to select a target on **Map Picker**, select **One-time trip** (or configure a **Scheduled** window that includes the current day and time so monitoring starts immediately), set a trigger radius, and tap **Save** to arm the alarm.
+   - Pull down the notification shade to show the active `FjalarLocationService` foreground notification (`Monitoring alarm destination` / `Active destination monitoring`) with its single context-aware action (**Skip Today** for a scheduled alarm, or **Stop Monitoring** for a one-time alarm).
 2. **Exact Alarm & Full-Screen Lock-Screen Alarm (`USE_EXACT_ALARM` + `USE_FULL_SCREEN_INTENT`):**
    - Lock the device screen while an alarm is armed.
    - Simulate entering the destination radius (e.g., via emulator location injection).

@@ -58,7 +58,7 @@ Add these **repository Actions secrets** in Settings → Secrets and variables �
 
 Reuse an existing release signing key if you already distribute signed builds.
 Otherwise, generate a key outside the repository using `keytool -genkeypair`,
-and keep a secure backup. All future APK releases must use the same key for
+and keep a secure backup. All future APK and AAB releases must use the same key for
 users to install them as updates. A previous developer/debug build signed with a
 different key cannot be updated in place with this release APK.
 
@@ -72,7 +72,7 @@ gh secret set ANDROID_KEY_PASSWORD
 ```
 
 The latter commands prompt for values. Do not commit keys or passwords. Missing
-secrets fail the Android job. There is no fallback to a debug key or unsigned APK.
+secrets fail the Android job. There is no fallback to a debug key or unsigned APK/AAB.
 The decoded keystore is created in a restricted temporary directory, removed by
 an exit trap, and excluded from uploaded artifacts. `zipalign` runs before `apksigner` for the APK, `jarsigner` signs the `.aab` using `-storepass:env` / `-keypass:env` (so passwords are never passed in command arguments), and both signatures and alignment are verified.
 
@@ -85,8 +85,9 @@ an exit trap, and excluded from uploaded artifacts. `zipalign` runs before `apks
    it. A pre-release works too.
 4. Check **Actions → Build Release Assets**. The release exists immediately. The
    assets appear after the workflow succeeds.
-5. Download the APK/IPA and their checksum files. On Linux use `sha256sum -c SHA256SUMS.txt`
-   (or `SHA256SUMS-ios.txt`); on macOS use `shasum -a 256 -c SHA256SUMS.txt` (or `SHA256SUMS-ios.txt`).
+5. Download the APK, AAB, IPA, and their checksum files. On Linux use `sha256sum -c SHA256SUMS.txt`
+   (or `--ignore-missing` if verifying only one Android artifact) and `sha256sum -c SHA256SUMS-ios.txt`;
+   on macOS use `shasum -a 256 -c SHA256SUMS.txt` (or `--ignore-missing`) and `shasum -a 256 -c SHA256SUMS-ios.txt`.
 
 If a job fails, correct its setup and re-run the failed jobs. The same workflow
 run retains its version code. Successful build artifacts are retained for seven
@@ -136,7 +137,7 @@ In GitHub Actions, the `verify` job on `macos-26` runs this packaging pipeline
 and uploads the resulting unsigned archive artifacts (`release-ios-unsigned`),
 after which the `publish` job attaches `fjalar-${RELEASE_TAG}-ios-unsigned.ipa`
 and `SHA256SUMS-ios.txt` directly to the published GitHub Release alongside the
-signed Android APK.
+signed Android APK, signed Android AAB, and `SHA256SUMS.txt`.
 
 ### Installing and Signing on iOS
 
@@ -160,7 +161,7 @@ However, it can be signed and deployed using standard methods:
 ## References and fit for this repository
 
 - [Mifos Pay reference workflow](https://github.com/openMF/mifos-pay/blob/dev/.github/workflows/multi-platform-build-and-publish.yml): delegates to a reusable Gradle/Fastlane pipeline with multiple distribution services. Fjalar uses the Kotlin Toolchain and only needs GitHub Release assets.
-- [Kotlin Toolchain 0.13 Android application guide](https://kotlin-toolchain.org/0.13/user-guide/product-types/android-app/): `build` produces an APK; `package` produces an AAB. This workflow uses the repo's existing `./kotlin build` command.
+- [Kotlin Toolchain 0.13 Android application guide](https://kotlin-toolchain.org/0.13/user-guide/product-types/android-app/): `build` produces an APK; `package` produces an AAB. This workflow uses both `./kotlin build` (APK) and `./kotlin package ... -f aab` (AAB).
 - [Kotlin Toolchain 0.13 iOS application guide](https://kotlin-toolchain.org/0.13/user-guide/product-types/ios-app/): its generated Xcode project supports the standard archive/export process when signing is available.
 - [GitHub release events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release): `published` covers both stable and pre-release publication.
 - [Android apksigner](https://developer.android.com/tools/apksigner): signing and verifying the APK after alignment.
