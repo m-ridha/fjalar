@@ -102,7 +102,9 @@ jobs:
       - name: Verify String Catalogs, Icons & Audio Assets
         run: |
           python3 scripts/test_string_catalogs.py
-          python3 scripts/test_generated_icons.py
+          python3 -m venv "$RUNNER_TEMP/icon-test-venv"
+          "$RUNNER_TEMP/icon-test-venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/icon-test-venv/bin/python" scripts/test_generated_icons.py
           python3 scripts/test_generated_audio.py
 
       - name: Run Multiplatform Checks (./kotlin check)
