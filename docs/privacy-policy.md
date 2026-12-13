@@ -22,7 +22,7 @@ Wake Me at collects location data to enable destination wake-up alarms even when
 ## 2. On-Device Storage & Backups
 
 - **100% Local Storage:** Saved alarms (including per-alarm sound and vibration settings), trigger radii, schedules, recent destinations, app preferences (theme and language), last-known device coordinates (updated locally when moving at least 100 m to prevent cold-start map flashes), and local Android permission-prompt tracking flags are stored strictly in on-device storage (`SharedPreferences` on Android, `NSUserDefaults` on iOS).
-- **No Cloud Backup (`android:allowBackup="false"`):** Android cloud/Auto Backup is explicitly disabled so your saved destinations and schedules do not leave your device via OS backups.
+- **No Cloud or Device-to-Device Backup (`android:allowBackup="false"` & `dataExtractionRules`):** Android cloud Auto Backup is disabled (`android:allowBackup="false"`), and both `<cloud-backup>` and Android 12+ `<device-transfer>` rules (`androidApp/res/xml/data_extraction_rules.xml`, `androidApp/res/xml/backup_rules.xml`) explicitly exclude `sharedpref` so your saved destinations and schedules do not leave your device via OS backups or device transfers.
 - **No Accounts, No Analytics, No Ads:** Wake Me at requires no sign-in or account, contains zero analytics or crash-tracking SDKs, and displays zero advertisements.
 
 ---
