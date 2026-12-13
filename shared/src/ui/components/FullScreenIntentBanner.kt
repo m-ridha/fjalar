@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -32,8 +33,12 @@ import com.muhammadridha.fjalar.domain.model.AppLocale
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import com.muhammadridha.fjalar.ui.theme.GlassLevel
+import com.muhammadridha.fjalar.ui.theme.LiquidGlassColors
 import com.muhammadridha.fjalar.ui.theme.LiquidGlassTheme
 import com.muhammadridha.fjalar.ui.theme.glassSurface
+
+internal fun fullScreenIntentActionTextColor(colors: LiquidGlassColors): Color =
+    if (colors.isDark) colors.primary else Color(0xFF0056B3)
 
 /**
  * Non-blocking Liquid Glass banner informing Android 14+ users when full-screen intent
@@ -133,7 +138,7 @@ fun FullScreenIntentBanner(
                     text = openSettingsAction,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = colors.primary,
+                    color = fullScreenIntentActionTextColor(colors),
                 )
             }
         }
