@@ -60,6 +60,7 @@ import com.muhammadridha.fjalar.domain.model.ThemeMode
 import com.muhammadridha.fjalar.domain.model.TriggerRadius
 import com.muhammadridha.fjalar.ui.components.ArmedStatusPill
 import com.muhammadridha.fjalar.ui.components.FloatingHudBar
+import com.muhammadridha.fjalar.ui.components.FullScreenIntentBanner
 import com.muhammadridha.fjalar.ui.components.LocationPermissionBanner
 import com.muhammadridha.fjalar.ui.components.PlatformMapView
 import com.muhammadridha.fjalar.ui.components.RingingAlertOverlay
@@ -70,12 +71,14 @@ import com.muhammadridha.fjalar.ui.navigation.ConfigureRoute
 import com.muhammadridha.fjalar.ui.navigation.FrostedBottomNavigationBar
 import com.muhammadridha.fjalar.ui.navigation.MapPickerRoute
 import com.muhammadridha.fjalar.ui.navigation.MapRoute
+import com.muhammadridha.fjalar.ui.navigation.PrivacyPolicyRoute
 import com.muhammadridha.fjalar.ui.navigation.isBottomBarVisible
 import com.muhammadridha.fjalar.ui.navigation.mapPickerDestination
 import com.muhammadridha.fjalar.ui.screens.AlarmsScreen
 import com.muhammadridha.fjalar.ui.screens.ConfigureAlarmDraft
 import com.muhammadridha.fjalar.ui.screens.ConfigureAlarmScreen
 import com.muhammadridha.fjalar.ui.screens.MapPickerScreen
+import com.muhammadridha.fjalar.ui.screens.PrivacyPolicyScreen
 import com.muhammadridha.fjalar.ui.theme.FjalarStringKey
 import com.muhammadridha.fjalar.ui.theme.FjalarStrings
 import com.muhammadridha.fjalar.ui.theme.LiquidGlassTheme
@@ -100,6 +103,9 @@ fun FjalarApp(
     reducedTransparency: Boolean = isReduceTransparencyActive(),
     suppressPermissionBanner: Boolean = false,
     onRequestPermission: (() -> Unit)? = null,
+    showFullScreenIntentBanner: Boolean = false,
+    onOpenFullScreenIntentSettings: (() -> Unit)? = null,
+    onDismissFullScreenIntentBanner: (() -> Unit)? = null,
     navController: NavHostController = rememberNavController(),
 ) {
     var dockHeight by remember { mutableStateOf(100.dp) }
@@ -264,6 +270,19 @@ fun FjalarApp(
                                             .padding(horizontal = 16.dp),
                                     )
                                 }
+
+                                if (showFullScreenIntentBanner && onOpenFullScreenIntentSettings != null) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    FullScreenIntentBanner(
+                                        onOpenSettings = onOpenFullScreenIntentSettings,
+                                        onDismiss = { onDismissFullScreenIntentBanner?.invoke() },
+                                        locale = uiState.appLocale,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .then(WindowInsetsLayoutHelper.horizontalSafeDrawingPaddingModifier())
+                                            .padding(horizontal = 16.dp),
+                                    )
+                                }
                             }
                         }
 
@@ -310,6 +329,14 @@ fun FjalarApp(
                             navController.navigate(ConfigureRoute(alarmId))
                         },
                         locale = uiState.appLocale,
+                        onOpenPrivacyPolicy = {
+                            navController.navigate(PrivacyPolicyRoute) {
+                                launchSingleTop = true
+                            }
+                        },
+                        showFullScreenIntentBanner = showFullScreenIntentBanner,
+                        onOpenFullScreenIntentSettings = onOpenFullScreenIntentSettings,
+                        onDismissFullScreenIntentBanner = onDismissFullScreenIntentBanner,
                     )
                 }
 
@@ -504,6 +531,15 @@ fun FjalarApp(
                             navController.popBackStack()
                         },
                         locale = uiState.appLocale,
+                    )
+                }
+
+                // Screen 5: Bilingual In-App Privacy Policy
+                composable<PrivacyPolicyRoute> {
+                    PrivacyPolicyScreen(
+                        locale = uiState.appLocale,
+                        onSelectLocale = viewModel::onSelectLocale,
+                        onBack = { navController.popBackStack() },
                     )
                 }
             }

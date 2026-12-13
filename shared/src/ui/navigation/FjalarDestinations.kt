@@ -17,6 +17,9 @@ data class ConfigureRoute(val alarmId: String? = null)
 @Serializable
 data class MapPickerRoute(val initialLat: Double, val initialLon: Double)
 
+@Serializable
+data object PrivacyPolicyRoute
+
 /**
  * Checks whether the given route matches [MapRoute].
  * Handles typed route objects, class references, or string qualified class names from NavBackStackEntry.

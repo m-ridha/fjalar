@@ -14,6 +14,9 @@ fun App(
     reducedTransparency: Boolean = isReduceTransparencyActive(),
     suppressPermissionBanner: Boolean = false,
     onRequestPermission: (() -> Unit)? = null,
+    showFullScreenIntentBanner: Boolean = false,
+    onOpenFullScreenIntentSettings: (() -> Unit)? = null,
+    onDismissFullScreenIntentBanner: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     FjalarApp(
@@ -22,5 +25,8 @@ fun App(
         reducedTransparency = reducedTransparency,
         suppressPermissionBanner = suppressPermissionBanner,
         onRequestPermission = onRequestPermission,
+        showFullScreenIntentBanner = showFullScreenIntentBanner,
+        onOpenFullScreenIntentSettings = onOpenFullScreenIntentSettings,
+        onDismissFullScreenIntentBanner = onDismissFullScreenIntentBanner,
     )
 }

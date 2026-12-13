@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class CatalogParityTest {
 
-    private val placeholderRegex = Regex("""%(\d+\$)?[-\#+ 0,(]*\d*(\.\d+)?[a-zA-Z%]|\{[^}]+\}""")
+    private val placeholderRegex = Regex("""%(\d+\$)?[-\#+0,(]*\d*(\.\d+)?[a-zA-Z%]|\{[^}]+\}""")
 
     private fun extractPlaceholders(template: String): List<String> =
         placeholderRegex.findAll(template).map {
@@ -72,8 +72,24 @@ class CatalogParityTest {
             "https://github.com/m-ridha/fjalar/blob/main/docs/privacy-policy.md",
             PRIVACY_POLICY_URL,
         )
+        assertEquals(
+            "https://github.com/m-ridha/fjalar/issues",
+            PRIVACY_ISSUES_URL,
+        )
         assertEquals("Privacy Policy", FjalarStrings.get(FjalarStringKey.PRIVACY_POLICY_LINK, AppLocale.EN))
         assertEquals("Kebijakan Privasi", FjalarStrings.get(FjalarStringKey.PRIVACY_POLICY_LINK, AppLocale.ID))
+        assertEquals("Privacy Policy", FjalarStrings.get(FjalarStringKey.PRIVACY_TITLE, AppLocale.EN))
+        assertEquals("Kebijakan Privasi", FjalarStrings.get(FjalarStringKey.PRIVACY_TITLE, AppLocale.ID))
+        assertTrue(
+            FjalarStrings.get(FjalarStringKey.PRIVACY_SEC1_BULLET_ARMED, AppLocale.EN)
+                .contains("even when the app is closed or not in use"),
+        )
+        assertTrue(
+            FjalarStrings.get(FjalarStringKey.PRIVACY_SEC1_BULLET_ARMED, AppLocale.ID)
+                .contains("saat aplikasi ditutup atau tidak digunakan"),
+        )
+        assertEquals("Open Settings", FjalarStrings.get(FjalarStringKey.PERM_FSI_ACTION, AppLocale.EN))
+        assertEquals("Buka Pengaturan", FjalarStrings.get(FjalarStringKey.PERM_FSI_ACTION, AppLocale.ID))
     }
 
     @Test
