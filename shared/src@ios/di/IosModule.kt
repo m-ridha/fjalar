@@ -29,7 +29,9 @@ val iosPlatformModule = module {
         IosBackgroundSchedulerAdapter(localeProvider = { PersistentPreferencesAdapter.readLocale(storage) })
     }
     single<AlarmSchedulerPort> { get<IosBackgroundSchedulerAdapter>() }
-    single<AlarmRingerPort> { IosCriticalAudioRingerAdapter() }
+    single<AlarmRingerPort> { IosCriticalAudioRingerAdapter() } onClose {
+        (it as? IosCriticalAudioRingerAdapter)?.close()
+    }
     single { IosCLLocationAdapter(updatePortProvider = { get() }) } onClose { it?.close() }
     single { IosSystemEvents(get()) } onClose { it?.close() }
     single<LocationTrackerPort> { get<IosCLLocationAdapter>() }

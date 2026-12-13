@@ -8,6 +8,7 @@ import com.muhammadridha.fjalar.domain.ports.inbound.HandleLocationUpdatePort
 import com.muhammadridha.fjalar.domain.ports.outbound.LocationTrackerPort
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.*
 import platform.CoreLocation.*
 import platform.Foundation.*
@@ -103,8 +104,14 @@ class IosCLLocationAdapter(
     }
 
     private suspend fun forwardLocationUpdate(coordinates: GeoCoordinates, accuracy: Float) {
-        val port = updatePort ?: updatePortProvider?.invoke()
-        port?.handleLocationUpdate(coordinates, accuracy)
+        try {
+            val port = updatePort ?: updatePortProvider?.invoke()
+            port?.handleLocationUpdate(coordinates, accuracy)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Throwable) {
+            // Isolate update handler and teardown-time resolution errors from the adapter scope.
+        }
     }
 
     fun close() {

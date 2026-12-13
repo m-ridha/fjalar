@@ -7,6 +7,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import android.content.Context
@@ -136,8 +137,14 @@ class AndroidFusedLocationAdapter(
     }
 
     private suspend fun forwardLocationUpdate(coordinates: GeoCoordinates, accuracy: Float) {
-        val port = updatePort ?: updatePortProvider?.invoke()
-        port?.handleLocationUpdate(coordinates, accuracy)
+        try {
+            val port = updatePort ?: updatePortProvider?.invoke()
+            port?.handleLocationUpdate(coordinates, accuracy)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Throwable) {
+            // Isolate update handler and teardown-time resolution errors from the adapter scope.
+        }
     }
 
     fun close() {
