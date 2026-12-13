@@ -89,7 +89,7 @@ class CatalogParityTest {
                 .contains("saat aplikasi ditutup atau tidak digunakan"),
         )
         assertEquals("Open Settings", FjalarStrings.get(FjalarStringKey.PERM_FSI_ACTION, AppLocale.EN))
-        assertEquals("Buka Pengaturan", FjalarStrings.get(FjalarStringKey.PERM_FSI_ACTION, AppLocale.ID))
+        assertEquals("Buka pengaturan", FjalarStrings.get(FjalarStringKey.PERM_FSI_ACTION, AppLocale.ID))
     }
 
     @Test

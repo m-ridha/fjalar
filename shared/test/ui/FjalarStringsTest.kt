@@ -155,7 +155,7 @@ class FjalarStringsTest {
         assertEquals("Hapus alarm Kantor", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_DELETE_ALARM, AppLocale.ID, "Kantor"))
 
         assertEquals("Commute monitoring active", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_ARMED_STATE, AppLocale.EN))
-        assertEquals("Pemantauan komuter aktif", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_ARMED_STATE, AppLocale.ID))
+        assertEquals("Pemantauan perjalanan aktif", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_ARMED_STATE, AppLocale.ID))
 
         val enBearing = FjalarStrings.get(
             FjalarStringKey.ACCESSIBLE_COMPASS_BEARING,
@@ -170,7 +170,7 @@ class FjalarStringsTest {
             FjalarStrings.get(FjalarStringKey.COMPASS_DIR_NE, AppLocale.ID),
         )
         assertEquals("Compass pointing 45 degrees north-east, tap to reset north", enBearing)
-        assertEquals("Kompas mengarah 45 derajat timur laut, ketuk untuk atur ulang utara", idBearing)
+        assertEquals("Kompas mengarah 45 derajat timur laut, ketuk untuk mengatur ulang ke utara", idBearing)
 
         assertEquals("Trigger radius: 500m", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_RADIUS_SLIDER, AppLocale.EN, "500m"))
         assertEquals("Radius pemantauan: 500m", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_RADIUS_SLIDER, AppLocale.ID, "500m"))
@@ -185,7 +185,7 @@ class FjalarStringsTest {
         assertEquals("Konfirmasi tujuan Stasiun", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_PICKER_CONFIRM, AppLocale.ID, "Stasiun"))
 
         assertEquals("Candidate destination at Station", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_PICKER_CANDIDATE, AppLocale.EN, "Station"))
-        assertEquals("Tujuan kandidat di Stasiun", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_PICKER_CANDIDATE, AppLocale.ID, "Stasiun"))
+        assertEquals("Calon tujuan di Stasiun", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_PICKER_CANDIDATE, AppLocale.ID, "Stasiun"))
 
         assertEquals("inactive", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_STATUS_INACTIVE, AppLocale.EN))
         assertEquals("tidak aktif", FjalarStrings.get(FjalarStringKey.ACCESSIBLE_STATUS_INACTIVE, AppLocale.ID))
