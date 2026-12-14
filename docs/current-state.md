@@ -1,6 +1,6 @@
 # Current project state
 
-Source audit: 2026-12-13, based on main through PR #84, commit `7741552` (latest published release `v0.5.3`, PR #83, commit `4f0ab58`). This records implemented behavior across Phases 1 through 10 and post-v0.3.0
+Source audit: 2026-12-13, based on main through PR #86, commit `8a81e77` (preparing release `v0.5.4`; latest published release `v0.5.3`, PR #83, commit `4f0ab58`). This records implemented behavior across Phases 1 through 10 and post-v0.3.0
 wiring, security, editor UX, app icon updates, Android map cartography, native splash
 gating, worldwide online place search (unified `Rail / MRT` / `Kereta / MRT` and
 `Bus Stop` / `Halte Bus` filtering, smooth debounced search transitions, and live-filtered
@@ -10,9 +10,9 @@ optimization, and Google Play Store readiness (signed `.aab` packaging, R8 `mapp
 retention, manifest hardening, and in-app/hosted privacy policy disclosures). Notion
 requirements and historical Stitch mockups may include planned future enhancements.
 
-## Release readiness (v0.5.3)
+## Release readiness (v0.5.4)
 
-Fjalar v0.5.3 ships core domain logic, Liquid Glass v2 UI (`#F2F3F8` Light canvas and
+Fjalar v0.5.4 ships core domain logic, Liquid Glass v2 UI (`#F2F3F8` Light canvas and
 `1 dp` pill rims), native startup splash with last-known-location viewport gating and
 unconditional API 31+ per-app night-mode sync, worldwide online place search
 (`PlaceSearchAdapter` with OSM Photon and Apple MapKit `MKLocalSearch`, including
@@ -68,13 +68,24 @@ multiplatform release packaging:
   Platform launcher icons and iOS 18 Light, Dark, and Tinted appearances are generated from the
   crowing-bolt master artwork via `scripts/generate_app_icons.py` within the 66 dp radial safe
   circle.
-- **Google Play Store Readiness (PR #81 `4d3578f` & PR #82 `c6ca8ec`)**: Upgraded
+- **Google Play Store Readiness (PR #81 `4d3578f`, PR #82 `c6ca8ec` & PR #86 `8a81e77`)**: Upgraded
   `androidx-navigation` to `2.10.0`, capped `SCHEDULE_EXACT_ALARM` at `android:maxSdkVersion="32"`
-  (retaining `USE_EXACT_ALARM`), set `android:allowBackup="false"`, updated `PERM_LOCATION_BODY`
+  (retaining `USE_EXACT_ALARM`), set `android:allowBackup="false"`, added Android 12+
+  `androidApp/res/xml/data_extraction_rules.xml` (`<cloud-backup>` + `<device-transfer>`) and
+  `androidApp/res/xml/backup_rules.xml` excluding `sharedpref`, updated `PERM_LOCATION_BODY`
   (`en` & `id`) with Google Play's mandatory background-location disclosure phrasing, added the
   hosted [Privacy Policy](privacy-policy.md) and Play Console
-  [declarations](google-play-declarations.md), and wired an in-app `PrivacyPolicyLink` on
-  `AlarmsScreen` and `BackgroundLocationPermissionDialog`.
+  [declarations](google-play-declarations.md), implemented the bilingual in-app
+  `PrivacyPolicyScreen` (`PrivacyPolicyRoute`) and onboarding modal over
+  `BackgroundLocationPermissionDialog` (with Stitch visual polish, `>= 4.5:1` WCAG AA contrast,
+  and an `indonesian-linguist` localization pass across `FjalarStrings.kt` and
+  `iosApp/src/id.lproj/InfoPlist.strings`), added the API 34+ `FullScreenIntentBanner` checking
+  `NotificationManager.canUseFullScreenIntent()`, enabled R8 `proguard-rules.pro` hardening
+  (`SourceFile,LineNumberTable`, `FjalarLocationService.isServiceRunning`, and `Log.v/d/i/w`
+  stripping), and applied Koin DI hygiene fixes (`MainActivity` `reducedTransparency`
+  forwarding, combined production graph test in `RestrictedAlarmGraphTest.kt`,
+  callback-boundary teardown guards in `AndroidFusedLocationAdapter` / `IosCLLocationAdapter`, and
+  `IosCriticalAudioRingerAdapter.close()`).
 - **Android Map POI Cartography**: Three zoom-gated `SymbolLayer` tiers read Carto's existing
   `protomaps` -> `pois` vector tiles with zero extra tile requests, rendering themed vector
   sprites and OSM place-name labels. Neighborhood labels anchor above minor alleys below
@@ -88,7 +99,7 @@ multiplatform release packaging:
 
 ## Screens and controls
 
-The shared Compose UI has Map, Alarms, Configure Alarm, and Map Picker destinations.
+The shared Compose UI has Map, Alarms, Configure Alarm, Map Picker, and Privacy Policy destinations.
 The map uses safe-area HUD controls and a measured bottom dock. Forms scroll and
 controls wrap for compact layouts. The Task 8 matrix below records observed
 portrait, landscape, font-scale, language, and theme combinations. Foldable
